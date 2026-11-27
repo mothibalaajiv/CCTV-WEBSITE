@@ -16,19 +16,24 @@ export default function HlsPlayer({ url, title, status, isAdmin, onPause, onResu
     setIsLoading(true);
 
     if (videoRef.current && status === 'active') {
-      // Set a 5-second timer. If manifest/fragments don't load by then, declare No Signal.
+      // Set a 15-second timer. If manifest/fragments don't load by then, declare No Signal.
       timeoutId = setTimeout(() => {
         setHasSignal(false);
         setIsLoading(false);
         if (hls) hls.destroy();
-      }, 5000);
+      }, 15000);
 
       if (Hls.isSupported()) {
         hls = new Hls({
-          manifestLoadingTimeOut: 4000,
-          manifestLoadingMaxRetry: 1,
-          levelLoadingTimeOut: 4000,
-          levelLoadingMaxRetry: 1,
+          manifestLoadingTimeOut: 15000,
+          manifestLoadingMaxRetry: 4,
+          manifestLoadingRetryDelay: 1000,
+          levelLoadingTimeOut: 15000,
+          levelLoadingMaxRetry: 4,
+          fragLoadingTimeOut: 20000,
+          fragLoadingMaxRetry: 4,
+          enableWorker: true,
+          lowLatencyMode: false,
         });
         hls.loadSource(url);
         hls.attachMedia(videoRef.current);
@@ -47,12 +52,24 @@ export default function HlsPlayer({ url, title, status, isAdmin, onPause, onResu
         });
 
         hls.on(Hls.Events.ERROR, (event, data) => {
-          if (data.fatal || data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            console.log("HLS error encountered:", data.type);
-            clearTimeout(timeoutId);
-            setHasSignal(false);
-            setIsLoading(false);
-            if (hls) hls.destroy();
+          if (data.fatal) {
+            switch (data.type) {
+              case Hls.ErrorTypes.NETWORK_ERROR:
+                console.log("Fatal network error encountered, retrying load...");
+                hls.startLoad();
+                break;
+              case Hls.ErrorTypes.MEDIA_ERROR:
+                console.log("Fatal media error encountered, recovering media...");
+                hls.recoverMediaError();
+                break;
+              default:
+                console.log("Unrecoverable HLS error:", data.type);
+                clearTimeout(timeoutId);
+                setHasSignal(false);
+                setIsLoading(false);
+                if (hls) hls.destroy();
+                break;
+            }
           }
         });
       } else if (videoRef.current.canPlayType('application/vnd.apple.mpegurl')) {
