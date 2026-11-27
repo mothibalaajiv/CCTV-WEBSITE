@@ -77,17 +77,12 @@ def proxy_hls_stream(stream_path):
                 'Accept': request.headers.get('Accept', '*/*')
             }
         )
-        resp = urllib.request.urlopen(req, timeout=10)
-        content_type = resp.headers.get('Content-Type', 'application/vnd.apple.mpegurl')
-        
-        def generate():
-            while True:
-                chunk = resp.read(65536)
-                if not chunk:
-                    break
-                yield chunk
-                
-        response = Response(stream_with_context(generate()), status=resp.status, content_type=content_type)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            content_type = resp.headers.get('Content-Type', 'application/vnd.apple.mpegurl')
+            body = resp.read()
+            status_code = resp.status
+            
+        response = Response(body, status=status_code, content_type=content_type)
         response.headers['Access-Control-Allow-Origin'] = '*'
         response.headers['Access-Control-Allow-Credentials'] = 'true'
         response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
