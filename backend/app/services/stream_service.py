@@ -83,7 +83,7 @@ class StreamService:
                             "local_server_ip": d.get('local_server_ip', 'unknown'),
                             "camera_mac": c_mac,
                             "camera_ip": cam.get('camera_ip'),
-                            "hls_url": f"http://104.251.214.177:8888/{clean_mac}/index.m3u8"
+                            "hls_url": f"http://104.251.214.177/{clean_mac}/index.m3u8"
                         })
 
         from app.repositories.camera_repo import CameraRepository

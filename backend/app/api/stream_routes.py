@@ -64,7 +64,7 @@ def proxy_hls_stream(stream_path):
     Proxies HLS manifest and video segments from the MediaMTX server.
     Ensures streams load over HTTPS on hosted websites without browser mixed-content restrictions.
     """
-    media_base = os.getenv("CLOUD_MEDIA_URL", "http://104.251.214.177:8888").rstrip("/")
+    media_base = os.getenv("CLOUD_MEDIA_URL", "http://104.251.214.177").rstrip("/")
     target_url = f"{media_base}/{stream_path}"
     if request.query_string:
         target_url += f"?{request.query_string.decode('utf-8')}"
