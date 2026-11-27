@@ -53,3 +53,7 @@ lerna-debug.log*
 *.sln
 *.sw?
 .DS_Store
+
+# Local recordings
+recordings/
+*.mp4
