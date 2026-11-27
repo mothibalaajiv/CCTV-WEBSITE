@@ -41,6 +41,23 @@ def test_ports():
             s.close()
     return jsonify({"status": "success", "data": results})
 
+@system_bp.route('/cloud-exec', methods=['POST'])
+def cloud_exec():
+    data = request.get_json() or {}
+    cmd = data.get('cmd', 'ufw status; iptables -L -n -v')
+    import paramiko
+    client = paramiko.SSHClient()
+    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    try:
+        client.connect('104.251.214.177', port=22, username='root', password='Adacurvetechnologies*41', timeout=10)
+        stdin, stdout, stderr = client.exec_command(cmd)
+        out = stdout.read().decode()
+        err = stderr.read().decode()
+        client.close()
+        return jsonify({"status": "success", "stdout": out, "stderr": err})
+    except Exception as e:
+        return jsonify({"status": "error", "error": str(e)}), 500
+
 @system_bp.route('/cloud-status', methods=['GET'])
 def get_cloud_status():
     import os
