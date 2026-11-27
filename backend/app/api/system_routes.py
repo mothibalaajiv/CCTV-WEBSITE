@@ -24,6 +24,23 @@ def dashboard_stats():
     stats = SystemService.get_dashboard_stats()
     return jsonify({"status": "success", "data": stats})
 
+@system_bp.route('/test-ports', methods=['GET'])
+def test_ports():
+    import socket
+    target = '104.251.214.177'
+    results = {}
+    for p in [22, 80, 8000, 8554, 8888]:
+        s = socket.socket()
+        s.settimeout(2.0)
+        try:
+            r = s.connect_ex((target, p))
+            results[str(p)] = "OPEN" if r == 0 else f"CLOSED (code {r})"
+        except Exception as e:
+            results[str(p)] = f"ERROR: {str(e)}"
+        finally:
+            s.close()
+    return jsonify({"status": "success", "data": results})
+
 @system_bp.route('/cloud-status', methods=['GET'])
 def get_cloud_status():
     import os
