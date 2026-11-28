@@ -12,8 +12,30 @@ export default function HlsPlayer({ url, title, status, isAdmin, onPause, onResu
   useEffect(() => {
     let hls;
     let timeoutId;
+    let pingInterval;
     setHasSignal(true);
     setIsLoading(true);
+
+    // Register active viewer session with backend while player is open
+    const macMatch = url.match(/\/hls\/([a-f0-9]+)\//i);
+    const cleanMac = macMatch ? macMatch[1] : null;
+
+    if (cleanMac && status === 'active') {
+      const sendPing = () => {
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        fetch('/api/streams/ping-viewer', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+          },
+          body: JSON.stringify({ camera_mac: cleanMac })
+        }).catch(err => console.log('Viewer ping error:', err));
+      };
+
+      sendPing();
+      pingInterval = setInterval(sendPing, 10000);
+    }
 
     if (videoRef.current && status === 'active') {
       // Set a 15-second timer. If manifest/fragments don't load by then, declare No Signal.
@@ -93,6 +115,9 @@ export default function HlsPlayer({ url, title, status, isAdmin, onPause, onResu
 
     return () => {
       clearTimeout(timeoutId);
+      if (pingInterval) {
+        clearInterval(pingInterval);
+      }
       if (hls) {
         hls.destroy();
       }

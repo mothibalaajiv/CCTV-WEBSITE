@@ -58,12 +58,57 @@ def get_streams():
             
     return jsonify({"status": "success", "data": active_streams})
 
+@stream_bp.route('/ping-viewer', methods=['POST'])
+@jwt_required()
+def ping_viewer():
+    data = request.get_json() or {}
+    cam_mac = data.get('camera_mac')
+    if not cam_mac and data.get('camera_code'):
+        from app.repositories.camera_repo import CameraRepository
+        cam = CameraRepository.find_by_camera_code(data['camera_code'])
+        if cam:
+            cam_mac = cam.get('mac_address')
+            
+    if not cam_mac:
+        return jsonify({"status": "error", "message": "Missing camera identifier"}), 400
+        
+    clean_mac = cam_mac.replace(':', '').lower().strip()
+    import os, urllib.request, json
+    cloud_api = os.getenv("CLOUD_SERVER_URL", "http://104.251.214.177:8000/api/diagnostics").split("/api")[0]
+    target = f"{cloud_api}/api/streams/active-viewers"
+    
+    try:
+        req = urllib.request.Request(
+            target,
+            data=json.dumps({"camera_mac": clean_mac, "duration": 30}).encode('utf-8'),
+            headers={'Content-Type': 'application/json'}
+        )
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
+            cloud_res = json.loads(resp.read().decode())
+            return jsonify({"status": "success", "active_streams": cloud_res.get("active_streams", [])})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 502
+
 @stream_bp.route('/hls/<path:stream_path>', methods=['GET'])
 def proxy_hls_stream(stream_path):
     """
     Proxies HLS manifest and video segments from the MediaMTX server.
     Ensures streams load over HTTPS on hosted websites without browser mixed-content restrictions.
     """
+    # Auto-renew viewer lease on cloud server when manifest is requested
+    clean_mac = stream_path.split('/')[0].strip()
+    if '.m3u8' in stream_path and clean_mac:
+        try:
+            cloud_api = os.getenv("CLOUD_SERVER_URL", "http://104.251.214.177:8000/api/diagnostics").split("/api")[0]
+            ping_req = urllib.request.Request(
+                f"{cloud_api}/api/streams/active-viewers",
+                data=json.dumps({"camera_mac": clean_mac, "duration": 30}).encode('utf-8'),
+                headers={'Content-Type': 'application/json'}
+            )
+            urllib.request.urlopen(ping_req, timeout=1.0)
+        except Exception:
+            pass
+
     media_base = os.getenv("CLOUD_MEDIA_URL", "http://104.251.214.177").rstrip("/")
     target_url = f"{media_base}/{stream_path}"
     if request.query_string:
