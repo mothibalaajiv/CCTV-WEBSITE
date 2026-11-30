@@ -20,6 +20,7 @@ import { useState, useEffect } from "react";
 import { cn } from "../lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import api from "../lib/api";
+import logoImg from "../../logo/Logo.png";
 
 const CloudStatusBadge = () => {
   const { data, isLoading } = useQuery({
@@ -159,15 +160,19 @@ export default function MainLayout() {
       >
         {/* Brand Header */}
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
-          <Link to="/dashboard" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-ink font-display text-lg">
-              A
-            </div>
-            <div className="flex flex-col">
+          <Link to="/dashboard" className="flex items-center gap-2 min-w-0">
+            <img
+              src={logoImg}
+              alt="AdaCurve logo"
+              width={72}
+              height={48}
+              className="h-12 w-auto object-contain shrink-0"
+            />
+            <div className="flex flex-col min-w-0">
               <span className="font-display text-base text-ink leading-tight">
                 AdaCurve
               </span>
-              <span className="text-xs text-ink-3 leading-tight">
+              <span className="text-xs text-ink-3 leading-tight truncate">
                 Property oversight
               </span>
             </div>

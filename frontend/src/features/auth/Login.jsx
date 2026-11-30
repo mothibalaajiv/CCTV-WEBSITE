@@ -6,6 +6,7 @@ import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { LandingSplash, EstateOversightGraphic } from "./ArchitecturalIntro";
+import logoImg from "../../../logo/Logo.png";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -39,9 +40,13 @@ export default function Login() {
         <div className="lg:col-span-7 space-y-6">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-ink font-display text-xl shrink-0">
-                A
-              </div>
+              <img
+                src={logoImg}
+                alt="AdaCurve logo"
+                width={96}
+                height={64}
+                className="h-14 w-auto object-contain shrink-0"
+              />
               <div>
                 <div className="font-display text-lg text-ink leading-tight">AdaCurve</div>
                 <div className="text-xs text-ink-3">Property Promoters &amp; Governance</div>
