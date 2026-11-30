@@ -30,9 +30,9 @@ export default function Login() {
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle className="text-2xl text-center">VMS Login</CardTitle>
+        <CardTitle className="text-2xl text-center"><span className="text-blue-500">AdaCurve</span> VMS</CardTitle>
         <CardDescription className="text-center">
-          Enter your credentials to access the platform.
+          Enter your credentials to access the AdaCurve platform.
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit}>

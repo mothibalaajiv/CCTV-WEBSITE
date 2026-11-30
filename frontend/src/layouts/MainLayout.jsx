@@ -82,7 +82,7 @@ export default function MainLayout() {
         )}
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-800 px-6">
-          <span className="text-xl font-bold tracking-tight">VMS Platform</span>
+          <span className="text-xl font-bold tracking-tight"><span className="text-blue-500">AdaCurve</span> VMS</span>
           <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 rounded-md hover:bg-slate-800">
              <Menu className="h-5 w-5" />
           </button>
@@ -117,7 +117,7 @@ export default function MainLayout() {
             <button onClick={() => setSidebarOpen(true)} className="p-2 lg:hidden rounded-md hover:bg-slate-800">
               <Menu className="h-6 w-6" />
             </button>
-            <span className="font-bold text-lg lg:hidden hidden sm:block">VMS Platform</span>
+            <span className="font-bold text-lg lg:hidden hidden sm:block"><span className="text-blue-500">AdaCurve</span> VMS</span>
             <div className="relative w-full max-w-sm hidden md:block">
               <input 
                 type="text" 

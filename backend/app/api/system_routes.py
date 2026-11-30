@@ -11,7 +11,7 @@ def health_check():
     tags:
       - Monitoring
     """
-    return jsonify({"status": "healthy", "service": "VMS Backend API"})
+    return jsonify({"status": "healthy", "service": "AdaCurve VMS Backend API"})
 
 @system_bp.route('/dashboard', methods=['GET'])
 def dashboard_stats():
@@ -93,7 +93,7 @@ def get_camera_history():
 @jwt_required()
 def get_notifications():
     notifications = [
-        {"id": "1", "type": "System", "message": "VMS Platform fully operational", "timestamp": "2026-06-18T10:00:00Z", "read": False}
+        {"id": "1", "type": "System", "message": "AdaCurve VMS Platform fully operational", "timestamp": "2026-06-18T10:00:00Z", "read": False}
     ]
     return jsonify({"status": "success", "data": notifications})
 

@@ -171,7 +171,7 @@ export default function ServerDiagnostics() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Server className={`h-4 w-4 ${String(server.agent_status).toLowerCase() === "active" ? "text-sky-400" : "text-rose-400"}`} />
-                      <span className="text-slate-400">VMS Agent App (`CCTV-Agent.exe`):</span>
+                      <span className="text-slate-400">AdaCurve Agent (`CCTV-Agent.exe`):</span>
                       <span className={`font-semibold px-2 py-0.5 rounded ${String(server.agent_status).toLowerCase() === "active" ? "bg-sky-500/10 text-sky-300 border border-sky-500/20" : "bg-rose-500/10 text-rose-300 border border-rose-500/20"}`}>
                         {String(server.agent_status).toLowerCase() === "active" ? "RUNNING (ACTIVE TELEMETRY)" : "STOPPED / OFFLINE"}
                       </span>
