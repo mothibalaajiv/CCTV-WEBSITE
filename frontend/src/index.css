@@ -68,3 +68,58 @@
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* Architectural intro animations */
+@keyframes archDraw {
+  from {
+    stroke-dashoffset: 320;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes archFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes archBeacon {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.1;
+    transform: scale(1.85);
+  }
+}
+
+.arch-draw {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: archDraw 1s var(--ease) forwards;
+}
+
+.arch-draw-delay {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: archDraw 1s var(--ease) 0.25s forwards;
+}
+
+.arch-fade {
+  opacity: 0;
+  animation: archFade 0.5s var(--ease) 0.3s forwards;
+}
+
+.arch-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: archBeacon 2.8s var(--ease) infinite;
+}
