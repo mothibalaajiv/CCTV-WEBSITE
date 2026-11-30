@@ -161,11 +161,11 @@ export default function CreateUser() {
             </div>
           </CardContent>
 
-          <CardFooter className="border-t border-line pt-5 flex justify-end gap-3">
-            <Button variant="outline" type="button" onClick={() => navigate("/users")}>
+          <CardFooter className="border-t border-line pt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
+            <Button variant="outline" type="button" className="w-full sm:w-auto" onClick={() => navigate("/users")}>
               Cancel
             </Button>
-            <Button type="submit" disabled={mutation.isPending}>
+            <Button type="submit" className="w-full sm:w-auto" disabled={mutation.isPending}>
               {mutation.isPending ? "Creating..." : "Create account"}
             </Button>
           </CardFooter>

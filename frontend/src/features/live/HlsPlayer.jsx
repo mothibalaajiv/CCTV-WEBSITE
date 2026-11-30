@@ -124,8 +124,8 @@ export default function HlsPlayer({ url, title, cameraCode, status, isAdmin, onP
   const isStreamingLive = status === 'active' && hasSignal && !isLoading;
 
   return (
-    <Card className="flex flex-col gap-4 rounded-3xl p-4 hover:border-line-strong">
-      {/* Gallery Mat 16:9 Media Frame (Concentric radius: rounded-lg inside p-4 of rounded-3xl) */}
+    <Card className="flex flex-col gap-3 sm:gap-4 rounded-2xl sm:rounded-3xl p-3 sm:p-4 hover:border-line-strong">
+      {/* Gallery Mat 16:9 Media Frame */}
       <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-subtle border border-line flex items-center justify-center">
         {status === 'active' ? (
           <>
@@ -138,23 +138,23 @@ export default function HlsPlayer({ url, title, cameraCode, status, isAdmin, onP
             />
 
             {isLoading && hasSignal && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-subtle p-4 text-center">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 bg-subtle p-3 sm:p-4 text-center">
                 <Loader2 className="h-5 w-5 animate-spin text-accent" strokeWidth={1.5} />
                 <p className="text-sm font-medium text-ink">Starting live feed</p>
-                <p className="text-xs text-ink-3">Establishing on-demand stream lease</p>
+                <p className="hidden sm:block text-xs text-ink-3">Establishing on-demand stream lease</p>
               </div>
             )}
 
             {!hasSignal && !isLoading && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-subtle p-6 text-center">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 sm:gap-3 bg-subtle p-3 sm:p-6 text-center">
                 <VideoOff className="h-5 w-5 text-ink-3" strokeWidth={1.5} />
-                <div className="space-y-1 max-w-xs">
+                <div className="space-y-0.5 sm:space-y-1 max-w-xs">
                   <p className="text-sm font-medium text-ink">Camera in standby</p>
-                  <p className="text-xs text-ink-3">
+                  <p className="hidden sm:block text-xs text-ink-3">
                     Stream activates automatically on viewer demand.
                   </p>
                 </div>
-                <Button size="sm" variant="outline" onClick={handleRetry}>
+                <Button size="sm" variant="outline" onClick={handleRetry} className="h-9">
                   <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>Retry stream</span>
                 </Button>
@@ -162,7 +162,7 @@ export default function HlsPlayer({ url, title, cameraCode, status, isAdmin, onP
             )}
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center gap-2 p-6 text-center">
+          <div className="flex flex-col items-center justify-center gap-1.5 p-4 text-center">
             <VideoOff className="h-5 w-5 text-ink-3" strokeWidth={1.5} />
             <p className="text-sm font-medium text-ink">Stream paused</p>
             <p className="text-xs text-ink-3">Paused by site administrator</p>
@@ -171,7 +171,7 @@ export default function HlsPlayer({ url, title, cameraCode, status, isAdmin, onP
       </div>
 
       {/* Text & Controls sharing exact left edge */}
-      <div className="flex flex-col flex-1 gap-1">
+      <div className="flex flex-col flex-1 gap-1 min-w-0">
         {cameraCode && (
           <p className="font-mono text-xs text-ink-3 tabular-nums">
             Unit #{cameraCode}

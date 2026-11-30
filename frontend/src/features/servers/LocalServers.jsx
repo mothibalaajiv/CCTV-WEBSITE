@@ -25,6 +25,12 @@ export default function LocalServers() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["servers"] }),
   });
 
+  const handleDelete = (server) => {
+    if (confirm(`Remove local server ${server.server_id}?`)) {
+      deleteMutation.mutate(server._id);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -40,7 +46,86 @@ export default function LocalServers() {
         }
       />
 
-      <Card className="overflow-hidden">
+      {/* Mobile Spec Sheet Cards */}
+      <div className="space-y-3 md:hidden">
+        {isLoading ? (
+          <Card className="p-8 text-center text-sm text-ink-3">
+            Loading edge recording hubs...
+          </Card>
+        ) : servers?.length ? (
+          servers.map((server) => (
+            <Card key={server._id} className="p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-mono text-xs text-ink-3 tabular-nums">
+                    Server #{server.server_id}
+                  </p>
+                  <h2 className="text-base font-medium text-ink truncate">
+                    {server.hostname || "On-site host"}
+                  </h2>
+                </div>
+                {!server.is_active ? (
+                  <Badge variant="muted">Deactivated</Badge>
+                ) : server.status === "online" ? (
+                  <Badge variant="success">
+                    <span className="h-1.5 w-1.5 rounded-full bg-status-ok" />
+                    <span>Active</span>
+                  </Badge>
+                ) : (
+                  <Badge variant="muted">Standby</Badge>
+                )}
+              </div>
+
+              <div className="divide-y divide-line border-t border-line text-sm">
+                <div className="flex items-center justify-between py-2 gap-4">
+                  <span className="text-xs text-ink-3">IP address</span>
+                  <span className="font-mono text-xs text-ink-2 tabular-nums">
+                    {server.ip_address || "Pending IP"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-2 gap-4">
+                  <span className="text-xs text-ink-3">Hardware MAC</span>
+                  <span className="font-mono text-xs text-ink-2 tabular-nums">
+                    {server.mac_address}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() =>
+                    toggleStatusMutation.mutate({
+                      id: server._id,
+                      is_active: !server.is_active,
+                    })
+                  }
+                >
+                  <Power className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>{server.is_active ? "Deactivate" : "Activate"}</span>
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  aria-label={`Remove server ${server.server_id}`}
+                  onClick={() => handleDelete(server)}
+                >
+                  <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                </Button>
+              </div>
+            </Card>
+          ))
+        ) : (
+          <Card className="p-8 text-center text-sm text-ink-3">
+            No edge recording hubs registered yet.
+          </Card>
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <Card className="hidden md:block overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -105,11 +190,7 @@ export default function LocalServers() {
                         size="sm"
                         aria-label={`Remove server ${server.server_id}`}
                         className="text-status-err hover:bg-status-err-bg"
-                        onClick={() => {
-                          if (confirm(`Remove local server ${server.server_id}?`)) {
-                            deleteMutation.mutate(server._id);
-                          }
-                        }}
+                        onClick={() => handleDelete(server)}
                       >
                         <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                       </Button>

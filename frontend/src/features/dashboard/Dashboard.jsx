@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "../../lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { Card, CardContent } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { PageHeader } from "../../components/ui/page-header";
@@ -39,7 +39,7 @@ export default function Dashboard() {
   const standbyCameras = Math.max(0, totalCameras - activeStreams);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <PageHeader
         title="Property surveillance overview"
         description="Real-time site oversight, continuous edge recording telemetry, and hardware audit logs across AdaCurve developments."
@@ -53,52 +53,52 @@ export default function Dashboard() {
         }
       />
 
-      {/* Key Metrics — Minimal Type-First Spec Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="p-6 space-y-3 hover:border-line-strong">
-          <div className="flex items-center justify-between text-ink-3">
-            <span className="text-sm font-medium">Development sites</span>
-            <Building2 className="h-4 w-4" strokeWidth={1.5} />
+      {/* Key Metrics — Responsive 2x2 on mobile, 4-col on desktop */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Card className="p-4 sm:p-6 space-y-2 sm:space-y-3 hover:border-line-strong">
+          <div className="flex items-center justify-between text-ink-3 gap-2">
+            <span className="text-xs sm:text-sm font-medium truncate">Sites</span>
+            <Building2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
           </div>
-          <div className="font-display text-4xl font-normal text-ink tabular-nums">
+          <div className="font-display text-3xl sm:text-4xl font-normal text-ink tabular-nums">
             {stats?.total_sites || 0}
           </div>
-          <p className="text-xs text-ink-3">Registered estate perimeters</p>
+          <p className="text-xs text-ink-3">Registered estates</p>
         </Card>
 
-        <Card className="p-6 space-y-3 hover:border-line-strong">
-          <div className="flex items-center justify-between text-ink-3">
-            <span className="text-sm font-medium">Camera units</span>
-            <Camera className="h-4 w-4" strokeWidth={1.5} />
+        <Card className="p-4 sm:p-6 space-y-2 sm:space-y-3 hover:border-line-strong">
+          <div className="flex items-center justify-between text-ink-3 gap-2">
+            <span className="text-xs sm:text-sm font-medium truncate">Cameras</span>
+            <Camera className="h-4 w-4 shrink-0" strokeWidth={1.5} />
           </div>
-          <div className="font-display text-4xl font-normal text-ink tabular-nums">
+          <div className="font-display text-3xl sm:text-4xl font-normal text-ink tabular-nums">
             {totalCameras}
           </div>
           <p className="text-xs text-ink-3">
-            {standbyCameras} in standby, ready for lease
+            {standbyCameras} in standby
           </p>
         </Card>
 
-        <Card className="p-6 space-y-3 hover:border-line-strong">
-          <div className="flex items-center justify-between text-ink-3">
-            <span className="text-sm font-medium">Active streams</span>
-            <span className="h-2 w-2 rounded-full bg-accent" />
+        <Card className="p-4 sm:p-6 space-y-2 sm:space-y-3 hover:border-line-strong">
+          <div className="flex items-center justify-between text-ink-3 gap-2">
+            <span className="text-xs sm:text-sm font-medium truncate">Live streams</span>
+            <span className="h-2 w-2 rounded-full bg-accent shrink-0" />
           </div>
-          <div className="font-display text-4xl font-normal text-accent tabular-nums">
+          <div className="font-display text-3xl sm:text-4xl font-normal text-accent tabular-nums">
             {activeStreams}
           </div>
-          <p className="text-xs text-ink-3">Currently streaming on demand</p>
+          <p className="text-xs text-ink-3">Active on demand</p>
         </Card>
 
-        <Card className="p-6 space-y-3 hover:border-line-strong">
-          <div className="flex items-center justify-between text-ink-3">
-            <span className="text-sm font-medium">Authorized accounts</span>
-            <Users className="h-4 w-4" strokeWidth={1.5} />
+        <Card className="p-4 sm:p-6 space-y-2 sm:space-y-3 hover:border-line-strong">
+          <div className="flex items-center justify-between text-ink-3 gap-2">
+            <span className="text-xs sm:text-sm font-medium truncate">Accounts</span>
+            <Users className="h-4 w-4 shrink-0" strokeWidth={1.5} />
           </div>
-          <div className="font-display text-4xl font-normal text-ink tabular-nums">
+          <div className="font-display text-3xl sm:text-4xl font-normal text-ink tabular-nums">
             {stats?.total_users || 0}
           </div>
-          <p className="text-xs text-ink-3">Stakeholders and site managers</p>
+          <p className="text-xs text-ink-3">Authorized access</p>
         </Card>
       </div>
 
@@ -106,13 +106,13 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Active Property Sites */}
         <section className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-xl font-normal text-ink">
               Active property sites
             </h2>
             <Link
               to="/sites"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline underline-offset-4"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline underline-offset-4 shrink-0"
             >
               <span>Manage sites</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -125,9 +125,9 @@ export default function Dashboard() {
                 {sites.map((site) => (
                   <div
                     key={site._id}
-                    className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between hover:bg-subtle/50 transition-colors"
+                    className="flex flex-col gap-3 p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between hover:bg-subtle/50 transition-colors"
                   >
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2.5 flex-wrap">
                         <span className="text-base font-medium text-ink">
                           {site.site_name}
@@ -141,8 +141,8 @@ export default function Dashboard() {
                       </p>
                     </div>
 
-                    <Link to="/live" className="shrink-0">
-                      <Button variant="outline" size="sm">
+                    <Link to="/live" className="shrink-0 w-full sm:w-auto">
+                      <Button variant="outline" size="sm" className="w-full sm:w-auto">
                         Inspect feeds
                       </Button>
                     </Link>
@@ -159,13 +159,13 @@ export default function Dashboard() {
 
         {/* Recent Relocation Audit */}
         <section className="lg:col-span-5 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-xl font-normal text-ink">
               Recent relocations
             </h2>
             <Link
               to="/camera-history"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline underline-offset-4"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline underline-offset-4 shrink-0"
             >
               <span>Full audit log</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -173,22 +173,22 @@ export default function Dashboard() {
           </div>
 
           <Card>
-            <CardContent className="p-5">
+            <CardContent className="p-4 sm:p-5">
               {stats?.recent_movements?.length ? (
                 <div className="divide-y divide-line">
                   {stats.recent_movements.slice(0, 5).map((movement, i) => (
                     <div
                       key={movement._id || i}
-                      className="flex items-start justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+                      className="flex items-start justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-medium text-ink">
+                          <span className="font-mono text-xs font-medium text-ink tabular-nums">
                             Cam #{movement.camera_code}
                           </span>
                           <span className="text-xs text-ink-3">reassigned</span>
                         </div>
-                        <p className="text-xs text-ink-2">
+                        <p className="text-xs text-ink-2 truncate">
                           {movement.old_site || "Unassigned"} &rarr;{" "}
                           <span className="font-medium text-ink">
                             {movement.new_site || "Site assignment"}

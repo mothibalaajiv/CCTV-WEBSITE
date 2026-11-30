@@ -26,7 +26,7 @@ export default function ServerDiagnostics() {
 
   if (isError) {
     return (
-      <Card className="p-8 text-center space-y-4">
+      <Card className="p-6 sm:p-8 text-center space-y-4">
         <ShieldAlert className="h-8 w-8 text-status-err mx-auto" strokeWidth={1.5} />
         <div className="space-y-1">
           <h2 className="font-display text-xl font-normal text-ink">
@@ -68,7 +68,7 @@ export default function ServerDiagnostics() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <PageHeader
         title="Health &amp; telemetry"
         description="Real-time edge hub telemetry, 24/7 local recording verification, and cloud relay handshakes."
@@ -83,10 +83,10 @@ export default function ServerDiagnostics() {
       {effectiveDiagnostics.map((server) => (
         <Card key={server._id} className="overflow-hidden">
           {/* Server Overview Header */}
-          <div className="flex flex-col gap-6 border-b border-line bg-subtle/60 p-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="font-display text-2xl font-normal text-ink">
+          <div className="flex flex-col gap-5 border-b border-line bg-subtle/60 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-2 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-xl sm:text-2xl font-normal text-ink">
                   Edge hub #{server.server_id}
                 </h2>
                 <Badge variant={String(server.status).toLowerCase() === "online" ? "success" : "muted"}>
@@ -96,7 +96,7 @@ export default function ServerDiagnostics() {
                   Agent {String(server.agent_status || "active").toLowerCase()}
                 </Badge>
               </div>
-              <p className="font-mono text-xs text-ink-3 tabular-nums">
+              <p className="font-mono text-xs text-ink-3 tabular-nums break-all">
                 {server.hostname || "On-site host"} · IP {server.ip_address} · MAC {server.mac_address}
               </p>
             </div>
@@ -130,9 +130,9 @@ export default function ServerDiagnostics() {
             </div>
           </div>
 
-          {/* Assigned Cameras Diagnostic Table */}
-          <div className="p-6 space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          {/* Assigned Cameras Diagnostics */}
+          <div className="p-4 sm:p-6 space-y-4">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <h3 className="text-sm font-medium text-ink">
                 Camera retention &amp; relay telemetry ({server.cameras?.length || 0})
               </h3>
@@ -146,73 +146,140 @@ export default function ServerDiagnostics() {
                 No cameras reporting diagnostics on this edge hub.
               </div>
             ) : (
-              <div className="rounded-xl border border-line overflow-hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Camera</TableHead>
-                      <TableHead>Network &amp; RTSP</TableHead>
-                      <TableHead>Local recording</TableHead>
-                      <TableHead>Active archive file</TableHead>
-                      <TableHead>Cloud relay</TableHead>
-                      <TableHead>Verification</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {server.cameras.map((cam, idx) => (
-                      <TableRow key={cam.camera_mac || idx}>
-                        <TableCell>
-                          <div className="font-medium text-ink">{cam.location_name || "Property zone"}</div>
-                          <div className="font-mono text-xs text-ink-3 tabular-nums">
+              <>
+                {/* Mobile Camera Telemetry Cards */}
+                <div className="space-y-3 md:hidden">
+                  {server.cameras.map((cam, idx) => (
+                    <div
+                      key={cam.camera_mac || idx}
+                      className="rounded-xl border border-line bg-bg/50 p-4 space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-medium text-sm text-ink truncate">
+                            {cam.location_name || "Property zone"}
+                          </p>
+                          <p className="font-mono text-xs text-ink-3 tabular-nums">
                             #{cam.camera_code || "Unregistered"} · {cam.camera_ip}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex flex-col gap-1 items-start">
+                          </p>
+                        </div>
+                        {cam.error_message ? (
+                          <Badge variant="destructive">Error</Badge>
+                        ) : (
+                          <Badge variant="success">Operational</Badge>
+                        )}
+                      </div>
+
+                      <div className="divide-y divide-line border-t border-line text-xs">
+                        <div className="flex items-center justify-between py-2 gap-2">
+                          <span className="text-ink-3">Network &amp; RTSP</span>
+                          <div className="flex flex-wrap justify-end gap-1.5">
                             <Badge variant={cam.ping_status ? "success" : "destructive"}>
-                              {cam.ping_status ? "Ping reachable" : "Unreachable"}
+                              {cam.ping_status ? "Reachable" : "Offline"}
                             </Badge>
                             <Badge variant={cam.rtsp_reachable ? "secondary" : "destructive"}>
                               {cam.rtsp_reachable ? "RTSP active" : "RTSP failed"}
                             </Badge>
                           </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="space-y-1">
-                            <Badge variant={String(cam.recording_status).toLowerCase() === "active" ? "success" : "muted"}>
-                              {String(cam.recording_status).toLowerCase() === "active" ? "Recording 24/7" : "Stopped"}
-                            </Badge>
-                            <div className="font-mono text-xs text-ink-3">15m segments</div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-subtle px-2.5 py-1 font-mono text-xs text-ink-2">
-                            <FileText className="h-3.5 w-3.5 text-accent shrink-0" strokeWidth={1.5} />
-                            <span className="truncate max-w-48" title={getCurrentFootageName(cam)}>
-                              {getCurrentFootageName(cam)}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
+                        </div>
+                        <div className="flex items-center justify-between py-2 gap-2">
+                          <span className="text-ink-3">Recording</span>
+                          <Badge variant={String(cam.recording_status).toLowerCase() === "active" ? "success" : "muted"}>
+                            {String(cam.recording_status).toLowerCase() === "active" ? "Recording 24/7" : "Stopped"}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center justify-between py-2 gap-2">
+                          <span className="text-ink-3">Cloud relay</span>
                           <Badge variant={String(cam.cloud_push_status).toLowerCase() === "active" ? "default" : "muted"}>
                             {String(cam.cloud_push_status).toLowerCase() === "active" ? "Cloud active" : "Standby"}
                           </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {cam.error_message ? (
-                            <span className="text-xs text-status-err">{cam.error_message}</span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-status-ok">
-                              <ShieldCheck className="h-4 w-4" strokeWidth={1.5} />
-                              <span>Operational</span>
-                            </span>
-                          )}
-                        </TableCell>
+                        </div>
+                        <div className="py-2 space-y-1">
+                          <span className="text-ink-3 block">Active archive segment</span>
+                          <div className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-2 break-all">
+                            <FileText className="h-3.5 w-3.5 text-accent shrink-0" strokeWidth={1.5} />
+                            <span>{getCurrentFootageName(cam)}</span>
+                          </div>
+                        </div>
+                        {cam.error_message && (
+                          <div className="py-2 text-status-err">
+                            {cam.error_message}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block rounded-xl border border-line overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Camera</TableHead>
+                        <TableHead>Network &amp; RTSP</TableHead>
+                        <TableHead>Local recording</TableHead>
+                        <TableHead>Active archive file</TableHead>
+                        <TableHead>Cloud relay</TableHead>
+                        <TableHead>Verification</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+                    </TableHeader>
+                    <TableBody>
+                      {server.cameras.map((cam, idx) => (
+                        <TableRow key={cam.camera_mac || idx}>
+                          <TableCell>
+                            <div className="font-medium text-ink">{cam.location_name || "Property zone"}</div>
+                            <div className="font-mono text-xs text-ink-3 tabular-nums">
+                              #{cam.camera_code || "Unregistered"} · {cam.camera_ip}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex flex-col gap-1 items-start">
+                              <Badge variant={cam.ping_status ? "success" : "destructive"}>
+                                {cam.ping_status ? "Ping reachable" : "Unreachable"}
+                              </Badge>
+                              <Badge variant={cam.rtsp_reachable ? "secondary" : "destructive"}>
+                                {cam.rtsp_reachable ? "RTSP active" : "RTSP failed"}
+                              </Badge>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="space-y-1">
+                              <Badge variant={String(cam.recording_status).toLowerCase() === "active" ? "success" : "muted"}>
+                                {String(cam.recording_status).toLowerCase() === "active" ? "Recording 24/7" : "Stopped"}
+                              </Badge>
+                              <div className="font-mono text-xs text-ink-3">15m segments</div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-subtle px-2.5 py-1 font-mono text-xs text-ink-2">
+                              <FileText className="h-3.5 w-3.5 text-accent shrink-0" strokeWidth={1.5} />
+                              <span className="truncate max-w-48" title={getCurrentFootageName(cam)}>
+                                {getCurrentFootageName(cam)}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={String(cam.cloud_push_status).toLowerCase() === "active" ? "default" : "muted"}>
+                              {String(cam.cloud_push_status).toLowerCase() === "active" ? "Cloud active" : "Standby"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {cam.error_message ? (
+                              <span className="text-xs text-status-err">{cam.error_message}</span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-status-ok">
+                                <ShieldCheck className="h-4 w-4" strokeWidth={1.5} />
+                                <span>Operational</span>
+                              </span>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </>
             )}
           </div>
         </Card>

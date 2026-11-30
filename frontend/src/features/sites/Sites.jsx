@@ -20,6 +20,12 @@ export default function Sites() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sites"] }),
   });
 
+  const handleDelete = (site) => {
+    if (confirm(`Remove site ${site.site_name}?`)) {
+      deleteMutation.mutate(site._id);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -35,7 +41,66 @@ export default function Sites() {
         }
       />
 
-      <Card className="overflow-hidden">
+      {/* Mobile Spec Sheet Cards */}
+      <div className="space-y-3 md:hidden">
+        {isLoading ? (
+          <Card className="p-8 text-center text-sm text-ink-3">
+            Loading development sites...
+          </Card>
+        ) : sites?.length ? (
+          sites.map((site) => (
+            <Card key={site._id} className="p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-mono text-xs text-ink-3 tabular-nums">
+                    Site #{site.site_id}
+                  </p>
+                  <h2 className="text-base font-medium text-ink truncate">
+                    {site.site_name}
+                  </h2>
+                </div>
+                <Badge variant={site.status === "active" ? "success" : "muted"}>
+                  {site.status === "active" ? "Monitored" : "Standby"}
+                </Badge>
+              </div>
+
+              <div className="divide-y divide-line border-t border-line text-sm">
+                <div className="flex items-center justify-between py-2 gap-4">
+                  <span className="text-xs text-ink-3">Edge hub</span>
+                  <span className="font-mono text-xs text-ink tabular-nums">
+                    {site.local_server_id ? `Hub ${site.local_server_id}` : "Unassigned"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-2 gap-4">
+                  <span className="text-xs text-ink-3">Stakeholders</span>
+                  <span className="text-xs text-ink-2 text-right truncate">
+                    {site.assigned_users?.length ? site.assigned_users.join(", ") : "All stakeholders"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-1">
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => handleDelete(site)}
+                >
+                  <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                  <span>Delete site</span>
+                </Button>
+              </div>
+            </Card>
+          ))
+        ) : (
+          <Card className="p-8 text-center text-sm text-ink-3">
+            No development sites registered yet.
+          </Card>
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <Card className="hidden md:block overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -80,11 +145,7 @@ export default function Sites() {
                       size="sm"
                       aria-label={`Remove ${site.site_name}`}
                       className="text-status-err hover:bg-status-err-bg"
-                      onClick={() => {
-                        if (confirm(`Remove site ${site.site_name}?`)) {
-                          deleteMutation.mutate(site._id);
-                        }
-                      }}
+                      onClick={() => handleDelete(site)}
                     >
                       <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                       <span>Delete</span>

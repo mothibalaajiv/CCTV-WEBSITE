@@ -23,9 +23,9 @@ const EditableTitle = ({ camera, updateCameraMutation, fallbackName }) => {
 
   if (isEditing) {
     return (
-      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center gap-1.5 min-w-0" onClick={(e) => e.stopPropagation()}>
         <input
-          className="h-8 rounded-lg border border-accent bg-surface px-2.5 text-sm text-ink focus:outline-none"
+          className="h-9 min-w-0 flex-1 rounded-lg border border-accent bg-surface px-2.5 text-sm text-ink focus:outline-none"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSave()}
@@ -35,7 +35,7 @@ const EditableTitle = ({ camera, updateCameraMutation, fallbackName }) => {
           type="button"
           onClick={handleSave}
           aria-label="Save location name"
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-status-ok hover:bg-status-ok-bg"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-status-ok hover:bg-status-ok-bg"
         >
           <Check className="h-4 w-4" strokeWidth={1.5} />
         </button>
@@ -46,7 +46,7 @@ const EditableTitle = ({ camera, updateCameraMutation, fallbackName }) => {
             setValue(camera.location_name);
           }}
           aria-label="Cancel editing"
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-muted"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-3 hover:bg-muted"
         >
           <X className="h-4 w-4" strokeWidth={1.5} />
         </button>
@@ -55,12 +55,12 @@ const EditableTitle = ({ camera, updateCameraMutation, fallbackName }) => {
   }
 
   return (
-    <div className="flex items-center justify-between gap-2 group">
+    <div className="flex items-center justify-between gap-2 group min-w-0">
       <span className="truncate font-medium text-ink">{camera.location_name}</span>
       <button
         type="button"
         onClick={() => setIsEditing(true)}
-        className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 rounded-md text-ink-3 hover:text-accent"
+        className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100 transition-opacity flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:text-accent hover:bg-subtle"
         aria-label="Rename camera location"
         title="Edit location label"
       >
@@ -154,7 +154,7 @@ export default function LiveStreams() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <PageHeader
         title="Live property surveillance"
         description="Direct video feeds across active AdaCurve development perimeters, streamed on demand."
@@ -167,10 +167,10 @@ export default function LiveStreams() {
 
       {Object.keys(groupedStreams).map((site) => (
         <section key={site} className="space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between border-b border-line pb-3">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between border-b border-line pb-3">
             <div>
-              <h2 className="font-display text-2xl font-normal text-ink">{site}</h2>
-              <p className="text-sm text-ink-3">Continuous local retention verified</p>
+              <h2 className="font-display text-xl sm:text-2xl font-normal text-ink">{site}</h2>
+              <p className="text-xs sm:text-sm text-ink-3">Continuous local retention verified</p>
             </div>
             <span className="text-xs font-medium text-ink-3 tabular-nums">
               {groupedStreams[site].length}{" "}
@@ -178,7 +178,7 @@ export default function LiveStreams() {
             </span>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
             {groupedStreams[site].map(({ stream, camera }) => (
               <HlsPlayer
                 key={stream._id}
@@ -203,7 +203,7 @@ export default function LiveStreams() {
       ))}
 
       {streams?.length === 0 && (
-        <Card className="p-12 text-center space-y-2">
+        <Card className="p-8 sm:p-12 text-center space-y-2">
           <Video className="h-8 w-8 text-ink-3 mx-auto" strokeWidth={1.5} />
           <h3 className="font-display text-xl font-normal text-ink">
             No stream channels configured

@@ -13,10 +13,10 @@ const Button = React.forwardRef(({ className, variant = "default", size = "defau
   }
 
   const sizes = {
-    default: "h-10 px-5 py-2",
-    sm: "h-9 px-3.5 text-sm",
-    lg: "h-11 px-6",
-    icon: "h-10 w-10",
+    default: "h-11 sm:h-10 px-5 py-2",
+    sm: "h-11 sm:h-9 px-3.5 text-sm",
+    lg: "h-12 sm:h-11 px-6",
+    icon: "h-11 w-11 sm:h-10 sm:w-10",
   }
 
   return (

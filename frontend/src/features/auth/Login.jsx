@@ -29,31 +29,31 @@ export default function Login() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16 items-center">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-16 items-center">
       {/* Corporate Identity & Editorial Statement */}
-      <div className="lg:col-span-6 space-y-8">
+      <div className="lg:col-span-6 space-y-6 sm:space-y-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-ink font-display text-xl">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-ink font-display text-xl shrink-0">
             A
           </div>
           <div>
             <div className="font-display text-lg text-ink leading-tight">AdaCurve</div>
-            <div className="text-xs text-ink-3">Property Promoters & Governance</div>
+            <div className="text-xs text-ink-3">Property Promoters &amp; Governance</div>
           </div>
         </div>
 
-        <div className="space-y-4">
-          <h1 className="font-display text-4xl font-normal tracking-tight text-ink sm:text-5xl leading-tight">
+        <div className="space-y-3 sm:space-y-4">
+          <h1 className="font-display text-3xl font-normal tracking-tight text-ink sm:text-4xl lg:text-5xl leading-tight">
             Transparent site oversight.{" "}
             <span className="text-accent">Uncompromising trust.</span>
           </h1>
-          <p className="text-base text-ink-2 max-w-lg leading-relaxed">
+          <p className="text-sm sm:text-base text-ink-2 max-w-lg leading-relaxed">
             AdaCurve doesn&apos;t just provide properties; we build trust through transparency and accountability. Access live development perimeters, verified telemetry, and continuous local recording status across our portfolio.
           </p>
         </div>
 
-        {/* Quiet hairline reassurance list */}
-        <div className="grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-2">
+        {/* Quiet hairline reassurance list (visible below form on small screens) */}
+        <div className="hidden sm:grid grid-cols-2 gap-4 border-t border-line pt-6">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-sm font-medium text-ink">
               <ShieldCheck className="h-4 w-4 text-accent" strokeWidth={1.5} />
@@ -77,8 +77,8 @@ export default function Login() {
       </div>
 
       {/* Sign-in Card */}
-      <div className="lg:col-span-6 w-full max-w-md lg:ml-auto">
-        <Card className="rounded-3xl p-2 sm:p-4">
+      <div className="lg:col-span-6 w-full max-w-md mx-auto lg:mr-0 lg:ml-auto">
+        <Card className="rounded-2xl sm:rounded-3xl p-0 sm:p-4">
           <CardHeader className="space-y-2 pb-4">
             <CardTitle className="font-display text-2xl font-normal text-ink">
               Sign in to AdaCurve

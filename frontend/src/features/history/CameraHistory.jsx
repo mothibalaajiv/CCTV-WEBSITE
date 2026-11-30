@@ -24,7 +24,45 @@ export default function CameraHistory() {
         }
       />
 
-      <Card className="overflow-hidden">
+      {/* Mobile Audit Cards */}
+      <div className="space-y-3 md:hidden">
+        {isLoading ? (
+          <Card className="p-8 text-center text-sm text-ink-3">
+            Loading relocation history...
+          </Card>
+        ) : history?.length ? (
+          history.map((record) => (
+            <Card key={record._id} className="p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-medium text-ink tabular-nums">
+                  Unit #{record.camera_code}
+                </span>
+                <Badge variant="success">Verified</Badge>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-ink-2 truncate">{record.old_site || "Unassigned"}</span>
+                <ArrowRight className="h-3.5 w-3.5 text-accent shrink-0" strokeWidth={1.5} />
+                <span className="font-medium text-ink truncate">{record.new_site || "Property site"}</span>
+              </div>
+              <div className="flex items-center gap-1.5 font-mono text-xs text-ink-3 tabular-nums border-t border-line pt-2">
+                <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                <span>{new Date(record.moved_at).toLocaleString()}</span>
+              </div>
+            </Card>
+          ))
+        ) : (
+          <Card className="p-8 text-center space-y-2">
+            <CheckCircle2 className="h-6 w-6 text-status-ok mx-auto" strokeWidth={1.5} />
+            <p className="text-sm font-medium text-ink">Zero unscheduled relocations</p>
+            <p className="text-xs text-ink-3">
+              All cameras remain stationary in their registered perimeters.
+            </p>
+          </Card>
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <Card className="hidden md:block overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>

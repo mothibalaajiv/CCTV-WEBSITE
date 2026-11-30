@@ -31,6 +31,12 @@ export default function Users() {
     }
   };
 
+  const handleRevoke = (user) => {
+    if (confirm(`Revoke access for ${user.username}?`)) {
+      deleteMutation.mutate(user._id);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -46,7 +52,64 @@ export default function Users() {
         }
       />
 
-      <Card className="overflow-hidden">
+      {/* Mobile Account Cards */}
+      <div className="space-y-3 md:hidden">
+        {isLoading ? (
+          <Card className="p-8 text-center text-sm text-ink-3">
+            Loading stakeholder directory...
+          </Card>
+        ) : users?.length ? (
+          users.map((user) => (
+            <Card key={user._id} className="p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-base font-medium text-ink truncate">
+                    {user.username}
+                  </h2>
+                  <p className="font-mono text-xs text-ink-3 tabular-nums">
+                    ID {user._id?.slice(-6)}
+                  </p>
+                </div>
+                {getRoleBadge(user.role)}
+              </div>
+
+              <div className="divide-y divide-line border-t border-line text-sm">
+                <div className="flex items-center justify-between py-2 gap-4">
+                  <span className="text-xs text-ink-3">Authorized sites</span>
+                  <span className="font-mono text-xs text-ink-2 tabular-nums text-right">
+                    {user.assigned_sites?.length ? `Sites ${user.assigned_sites.join(", ")}` : "All sites"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-2 gap-4">
+                  <span className="text-xs text-ink-3">Created</span>
+                  <span className="font-mono text-xs text-ink-3 tabular-nums">
+                    {new Date(user.created_at || Date.now()).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-1">
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => handleRevoke(user)}
+                >
+                  <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                  <span>Revoke access</span>
+                </Button>
+              </div>
+            </Card>
+          ))
+        ) : (
+          <Card className="p-8 text-center text-sm text-ink-3">
+            No stakeholder accounts found.
+          </Card>
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <Card className="hidden md:block overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -92,11 +155,7 @@ export default function Users() {
                       size="sm"
                       aria-label={`Revoke ${user.username}`}
                       className="text-status-err hover:bg-status-err-bg"
-                      onClick={() => {
-                        if (confirm(`Revoke access for ${user.username}?`)) {
-                          deleteMutation.mutate(user._id);
-                        }
-                      }}
+                      onClick={() => handleRevoke(user)}
                     >
                       <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                       <span>Revoke</span>
