@@ -164,9 +164,9 @@ export default function MainLayout() {
             <img
               src={logoImg}
               alt="AdaCurve logo"
-              width={72}
-              height={48}
-              className="h-12 w-auto object-contain shrink-0"
+              width={66}
+              height={36}
+              className="h-9 w-auto object-contain shrink-0"
             />
             <div className="flex flex-col min-w-0">
               <span className="font-display text-base text-ink leading-tight">
