@@ -4,13 +4,14 @@ import { useNavigate, Link } from "react-router-dom";
 import api from "../../lib/api";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
+import { Select } from "../../components/ui/select";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../../components/ui/card";
-import { Badge } from "../../components/ui/badge";
-import { UserPlus, ArrowLeft, Shield, Lock, User, Building2, Check } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export default function CreateUser() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     username: "",
     password: "",
@@ -30,104 +31,109 @@ export default function CreateUser() {
       navigate("/users");
     },
     onError: (err) => {
-      alert(err.response?.data?.message || "Error creating stakeholder account");
+      setError(err.response?.data?.message || "Unable to create stakeholder account.");
     },
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setError("");
     mutation.mutate(formData);
   };
 
   return (
-    <div className="max-w-xl mx-auto space-y-6">
+    <div className="max-w-lg mx-auto space-y-6">
       <div className="flex items-center gap-3">
         <Link to="/users">
-          <Button variant="outline" size="sm" className="h-9 w-9 p-0 rounded-lg">
-            <ArrowLeft className="h-4 w-4" />
+          <Button variant="outline" size="icon" aria-label="Back to stakeholder access">
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
           </Button>
         </Link>
         <div>
-          <Badge variant="gold">CREDENTIAL PROVISIONING</Badge>
-          <h1 className="text-2xl font-bold tracking-tight text-white mt-1">
-            Create Stakeholder Account
+          <h1 className="font-display text-2xl font-normal text-ink">
+            Create stakeholder account
           </h1>
+          <p className="text-sm text-ink-3">
+            Provision access for clients, security operators, or administrators.
+          </p>
         </div>
       </div>
 
-      <Card className="border-[#1E3347] bg-[#101D2B] shadow-2xl">
+      <Card>
         <form onSubmit={handleSubmit}>
-          <CardHeader className="border-b border-[#1E3347] pb-5">
-            <div className="flex items-center gap-2">
-              <UserPlus className="h-4 w-4 text-[#C6A66B]" />
-              <CardTitle className="text-base text-white font-semibold">Account Credentials & Access Scope</CardTitle>
-            </div>
-            <CardDescription className="text-xs text-[#8FA2B5]">
-              Provision credentials for property stakeholders, security staff, or administrators.
+          <CardHeader className="border-b border-line pb-4">
+            <CardTitle>Account details</CardTitle>
+            <CardDescription>
+              Credentials determine which property estates this user can inspect.
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-5 pt-6">
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-[#C6A66B]" />
-                Username / Identifier
+          <CardContent className="space-y-4 pt-6">
+            {error && (
+              <div
+                role="alert"
+                className="rounded-lg border border-status-err-line bg-status-err-bg px-3.5 py-2.5 text-sm text-status-err"
+              >
+                {error}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label htmlFor="user-username" className="block text-sm font-medium text-ink">
+                Username
               </label>
               <Input
+                id="user-username"
                 required
-                className="bg-[#0B1520] border-[#1E3347] text-white focus:border-[#C6A66B] placeholder:text-[#8FA2B5]/50 h-10"
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                placeholder="e.g. adacurve_director"
+                placeholder="e.g. client_director"
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-[#C6A66B]" />
+            <div className="space-y-1.5">
+              <label htmlFor="user-password" className="block text-sm font-medium text-ink">
                 Password
               </label>
               <Input
+                id="user-password"
                 required
                 type="password"
-                className="bg-[#0B1520] border-[#1E3347] text-white focus:border-[#C6A66B] placeholder:text-[#8FA2B5]/50 h-10"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                placeholder="Strong passphrase or security key"
+                placeholder="Enter a strong passphrase"
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Shield className="h-3.5 w-3.5 text-[#C6A66B]" />
-                System Role & Privilege Tier
+            <div className="space-y-1.5">
+              <label htmlFor="user-role" className="block text-sm font-medium text-ink">
+                Role
               </label>
-              <select
-                className="w-full h-10 px-3 rounded-lg border border-[#1E3347] bg-[#0B1520] text-sm text-white focus:outline-none focus:border-[#C6A66B] transition-colors"
+              <Select
+                id="user-role"
                 value={formData.role}
                 onChange={(e) => setFormData({ ...formData, role: e.target.value })}
               >
-                <option value="user" className="bg-[#101D2B] text-white">Property Stakeholder / Client (View Assigned Feeds)</option>
-                <option value="security" className="bg-[#101D2B] text-white">Security Operator (Live Monitoring & Diagnostics)</option>
-                <option value="admin" className="bg-[#101D2B] text-white">AdaCurve Executive / Administrator (Full Governance)</option>
-              </select>
+                <option value="user">Client stakeholder (view assigned estates)</option>
+                <option value="security">Security operator (live monitoring)</option>
+                <option value="admin">Administrator (full oversight)</option>
+              </Select>
             </div>
 
-            <div className="space-y-2 pt-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Building2 className="h-3.5 w-3.5 text-[#C6A66B]" />
-                Property Site Authorizations
-              </label>
-              <div className="space-y-2 max-h-48 overflow-y-auto p-3 rounded-lg border border-[#1E3347] bg-[#0B1520]">
+            <div className="space-y-1.5">
+              <span className="block text-sm font-medium text-ink">
+                Authorized property sites
+              </span>
+              <div className="max-h-48 overflow-y-auto rounded-lg border border-line bg-bg p-2 space-y-1">
                 {sites?.map((site) => (
                   <label
                     key={site.site_id}
-                    className="flex items-center justify-between p-2 rounded-md hover:bg-[#162638] cursor-pointer transition-colors border border-transparent hover:border-[#1E3347]"
+                    className="flex items-center justify-between rounded-lg px-2.5 py-2 hover:bg-subtle cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 rounded border-[#1E3347] bg-[#101D2B] text-[#C6A66B] accent-[#C6A66B] focus:ring-0 cursor-pointer"
+                        className="h-4 w-4 rounded border-line accent-accent cursor-pointer"
                         checked={formData.assigned_sites.includes(site.site_id)}
                         onChange={(e) => {
                           const checked = e.target.checked;
@@ -139,34 +145,28 @@ export default function CreateUser() {
                           }));
                         }}
                       />
-                      <span className="text-sm font-medium text-white">{site.site_name}</span>
+                      <span className="text-sm text-ink">{site.site_name}</span>
                     </div>
-                    <span className="text-xs font-mono text-[#8FA2B5]">Site #{site.site_id}</span>
+                    <span className="font-mono text-xs text-ink-3 tabular-nums">
+                      #{site.site_id}
+                    </span>
                   </label>
                 ))}
                 {!sites?.length && (
-                  <div className="text-xs text-[#8FA2B5] text-center py-3">No active sites registered yet.</div>
+                  <p className="py-3 text-center text-xs text-ink-3">
+                    No development sites registered yet.
+                  </p>
                 )}
               </div>
             </div>
           </CardContent>
 
-          <CardFooter className="border-t border-[#1E3347] pt-5 flex justify-end gap-3">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => navigate("/users")}
-              className="border-[#1E3347] text-slate-300 hover:bg-[#162638]"
-            >
+          <CardFooter className="border-t border-line pt-5 flex justify-end gap-3">
+            <Button variant="outline" type="button" onClick={() => navigate("/users")}>
               Cancel
             </Button>
-            <Button
-              variant="gold"
-              type="submit"
-              disabled={mutation.isPending}
-              className="gap-2 font-medium"
-            >
-              {mutation.isPending ? "Provisioning..." : "Provision Account"}
+            <Button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? "Creating..." : "Create account"}
             </Button>
           </CardFooter>
         </form>

@@ -4,8 +4,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
-import { Badge } from "../../components/ui/badge";
-import { Building2, ShieldCheck, Eye, Lock, ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Loader2, ShieldCheck, Eye } from "lucide-react";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -23,152 +22,130 @@ export default function Login() {
       await login(username, password);
       navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.message || "Invalid username or password. Please verify your credentials.");
+      setError(err.response?.data?.message || "Invalid username or password. Verify your credentials and try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-      {/* Corporate Value & Trust Presentation (Left Column) */}
-      <div className="lg:col-span-7 space-y-8 pr-0 lg:pr-6">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-[#162638] border border-[#1E3347] text-[#D4B982] text-xs font-semibold tracking-wider uppercase">
-            <Building2 className="h-3.5 w-3.5 text-[#C6A66B]" />
-            Real Estate & Property Promoters
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16 items-center">
+      {/* Corporate Identity & Editorial Statement */}
+      <div className="lg:col-span-6 space-y-8">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-ink font-display text-xl">
+            A
           </div>
-          
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
-            Transparent Site Oversight. <br />
-            <span className="text-[#C6A66B]">Uncompromising Trust.</span>
+          <div>
+            <div className="font-display text-lg text-ink leading-tight">AdaCurve</div>
+            <div className="text-xs text-ink-3">Property Promoters & Governance</div>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h1 className="font-display text-4xl font-normal tracking-tight text-ink sm:text-5xl leading-tight">
+            Transparent site oversight.{" "}
+            <span className="text-accent">Uncompromising trust.</span>
           </h1>
-          
-          <p className="text-base sm:text-lg text-[#8FA2B5] max-w-xl font-normal leading-relaxed">
-            At AdaCurve, we believe true luxury starts with total accountability. Our verified surveillance platform provides clients and stakeholders with direct, tamper-resistant visibility across all development milestones.
+          <p className="text-base text-ink-2 max-w-lg leading-relaxed">
+            AdaCurve doesn&apos;t just provide properties; we build trust through transparency and accountability. Access live development perimeters, verified telemetry, and continuous local recording status across our portfolio.
           </p>
         </div>
 
-        {/* Corporate Trust Pillars */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-          <div className="p-4 rounded-lg bg-[#101D2B]/80 border border-[#1E3347] space-y-2">
-            <div className="flex items-center gap-2 text-white font-medium text-sm">
-              <ShieldCheck className="h-4 w-4 text-[#C6A66B]" />
-              <span>Verifiable Accountability</span>
+        {/* Quiet hairline reassurance list */}
+        <div className="grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-sm font-medium text-ink">
+              <ShieldCheck className="h-4 w-4 text-accent" strokeWidth={1.5} />
+              <span>Verifiable accountability</span>
             </div>
-            <p className="text-xs text-[#8FA2B5] leading-relaxed">
-              Every camera stream and site perimeter is backed by 24/7 continuous local recording and cloud telemetry.
+            <p className="text-sm text-ink-3 leading-relaxed">
+              Every property site is backed by continuous edge recording and hardware relocation logs.
             </p>
           </div>
 
-          <div className="p-4 rounded-lg bg-[#101D2B]/80 border border-[#1E3347] space-y-2">
-            <div className="flex items-center gap-2 text-white font-medium text-sm">
-              <Eye className="h-4 w-4 text-[#C6A66B]" />
-              <span>Client Transparency</span>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-sm font-medium text-ink">
+              <Eye className="h-4 w-4 text-accent" strokeWidth={1.5} />
+              <span>On-demand inspection</span>
             </div>
-            <p className="text-xs text-[#8FA2B5] leading-relaxed">
-              Real-time on-demand stream delivery ensures investors inspect real progress on active properties at any moment.
+            <p className="text-sm text-ink-3 leading-relaxed">
+              Authorized stakeholders can inspect live estate activity anytime with verified stream leases.
             </p>
           </div>
-        </div>
-
-        {/* Core Organization Mantra */}
-        <div className="border-l-2 border-[#C6A66B] pl-4 py-1 text-xs sm:text-sm text-[#F4F5F3]/80 italic">
-          "AdaCurve doesn't just provide properties; it builds trust through transparency and accountability."
         </div>
       </div>
 
-      {/* Corporate Login Portal Card (Right Column) */}
-      <div className="lg:col-span-5 w-full">
-        <Card className="border-[#1E3347] bg-[#101D2B] shadow-2xl relative overflow-hidden">
-          {/* Subtle top gold accent line */}
-          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#C6A66B] via-[#E2CA92] to-[#C6A66B]" />
-          
-          <CardHeader className="space-y-2 pb-6 pt-7">
-            <div className="flex items-center justify-between">
-              <Badge variant="gold">PORTAL ACCESS</Badge>
-              <span className="text-[11px] text-[#8FA2B5] font-mono">v2.4 SECURED</span>
-            </div>
-            <CardTitle className="text-2xl text-white font-semibold tracking-tight">
-              Sign In to AdaCurve
+      {/* Sign-in Card */}
+      <div className="lg:col-span-6 w-full max-w-md lg:ml-auto">
+        <Card className="rounded-3xl p-2 sm:p-4">
+          <CardHeader className="space-y-2 pb-4">
+            <CardTitle className="font-display text-2xl font-normal text-ink">
+              Sign in to AdaCurve
             </CardTitle>
-            <CardDescription className="text-xs text-[#8FA2B5] leading-relaxed">
-              Enter your authorized credentials to access live project surveillance and verified site status.
+            <CardDescription className="text-sm text-ink-3">
+              Enter your stakeholder credentials to view authorized property estates and surveillance telemetry.
             </CardDescription>
           </CardHeader>
 
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-4">
               {error && (
-                <div className="p-3 rounded-md bg-rose-950/40 border border-rose-900/50 text-rose-300 text-xs flex items-start gap-2">
-                  <span className="font-semibold">Notice:</span>
-                  <span>{error}</span>
+                <div
+                  role="alert"
+                  className="rounded-lg border border-status-err-line bg-status-err-bg px-3.5 py-2.5 text-sm text-status-err"
+                >
+                  {error}
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-[#F4F5F3]" htmlFor="username">
-                  Username or Client ID
+                <label className="block text-sm font-medium text-ink" htmlFor="username">
+                  Username
                 </label>
-                <div className="relative">
-                  <Input
-                    id="username"
-                    placeholder="e.g. admin or client_account"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    required
-                    className="pl-3 text-sm placeholder:text-[#8FA2B5]/50"
-                  />
-                </div>
+                <Input
+                  id="username"
+                  placeholder="Enter your username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  autoComplete="username"
+                  required
+                />
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-[#F4F5F3]" htmlFor="password">
-                    Password
-                  </label>
-                  <span className="text-[11px] text-[#8FA2B5]">Confidential</span>
-                </div>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="pl-3 text-sm placeholder:text-[#8FA2B5]/50"
-                  />
-                </div>
+                <label className="block text-sm font-medium text-ink" htmlFor="password">
+                  Password
+                </label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
               </div>
             </CardContent>
 
-            <CardFooter className="flex flex-col gap-4 pt-2">
-              <Button 
-                type="submit" 
-                variant="default"
-                disabled={isLoading}
-                className="w-full text-sm font-semibold tracking-wider py-2.5 h-11"
-              >
+            <CardFooter className="flex flex-col gap-3 pt-2">
+              <Button type="submit" disabled={isLoading} className="w-full h-11">
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0B1520]" />
-                    Authenticating Session...
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Signing in...</span>
                   </>
                 ) : (
                   <>
-                    Access Surveillance Portal
-                    <ArrowRight className="ml-2 h-4 w-4 text-[#0B1520]" />
+                    <span>Sign in to oversight portal</span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
                   </>
                 )}
               </Button>
-
-              <div className="text-center text-[11px] text-[#8FA2B5]/80 space-y-1">
-                <p>Authorized Client & Investor Portal</p>
-                <p className="text-[10px] text-[#8FA2B5]/60">
-                  All viewing sessions are recorded for security and accountability compliance.
-                </p>
-              </div>
+              <p className="text-center text-xs text-ink-3">
+                Authorized client and management access. Viewing sessions are logged for site security.
+              </p>
             </CardFooter>
           </form>
         </Card>

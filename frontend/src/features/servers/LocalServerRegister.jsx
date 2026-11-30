@@ -5,14 +5,14 @@ import api from "../../lib/api";
 import { Button } from "../../components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
-import { Badge } from "../../components/ui/badge";
-import { Server, ArrowLeft, Cpu } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export default function LocalServerRegister() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
-    mac_address: ""
+    mac_address: "",
   });
 
   const mutation = useMutation({
@@ -22,78 +22,77 @@ export default function LocalServerRegister() {
       navigate("/servers");
     },
     onError: (err) => {
-      alert(err.response?.data?.message || "Error registering edge server");
-    }
+      setError(err.response?.data?.message || "Unable to register edge recording hub.");
+    },
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setError("");
     mutation.mutate(formData);
   };
 
   return (
-    <div className="max-w-xl mx-auto space-y-6">
+    <div className="max-w-lg mx-auto space-y-6">
       <div className="flex items-center gap-3">
         <Link to="/servers">
-          <Button variant="outline" size="sm" className="h-9 w-9 p-0 rounded-lg">
-            <ArrowLeft className="h-4 w-4" />
+          <Button variant="outline" size="icon" aria-label="Back to edge hubs">
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
           </Button>
         </Link>
         <div>
-          <Badge variant="gold">EDGE COMPUTING INFRASTRUCTURE</Badge>
-          <h1 className="text-2xl font-bold tracking-tight text-white mt-1">
-            Register Edge Recording Hub
+          <h1 className="font-display text-2xl font-normal text-ink">
+            Register edge recording hub
           </h1>
+          <p className="text-sm text-ink-3">
+            Enroll an on-premise server executing local retention and cloud stream relay.
+          </p>
         </div>
       </div>
-      
-      <Card className="border-[#1E3347] bg-[#101D2B] shadow-2xl">
+
+      <Card>
         <form onSubmit={handleSubmit}>
-          <CardHeader className="border-b border-[#1E3347] pb-5">
-            <div className="flex items-center gap-2">
-              <Server className="h-4 w-4 text-[#C6A66B]" />
-              <CardTitle className="text-base text-white font-semibold">Edge Hub Telemetry Identity</CardTitle>
-            </div>
-            <CardDescription className="text-xs text-[#8FA2B5]">
-              Enroll an on-premise AdaCurve Local Server that executes 24/7 video recording and on-demand streaming leases.
+          <CardHeader className="border-b border-line pb-4">
+            <CardTitle>Edge server identity</CardTitle>
+            <CardDescription>
+              Provide the primary network interface MAC address of the local recording host.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4 pt-6">
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Cpu className="h-3.5 w-3.5 text-[#C6A66B]" />
-                Primary NIC MAC Address
+            {error && (
+              <div
+                role="alert"
+                className="rounded-lg border border-status-err-line bg-status-err-bg px-3.5 py-2.5 text-sm text-status-err"
+              >
+                {error}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label htmlFor="server-mac" className="block text-sm font-medium text-ink">
+                Primary NIC MAC address
               </label>
-              <Input 
-                required 
-                className="bg-[#0B1520] border-[#1E3347] text-white focus:border-[#C6A66B] font-mono placeholder:text-[#8FA2B5]/50 h-10"
-                placeholder="e.g. 11:22:33:44:55:66"
+              <Input
+                id="server-mac"
+                required
+                className="font-mono"
+                placeholder="11:22:33:44:55:66"
                 value={formData.mac_address}
-                onChange={e => setFormData({...formData, mac_address: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, mac_address: e.target.value })}
               />
-              <p className="text-[11px] text-[#8FA2B5]">
-                The hardware MAC address of the physical network interface running the AdaCurve Local Agent.
+              <p className="text-xs text-ink-3">
+                Used to authenticate heartbeats from the AdaCurve local site agent.
               </p>
             </div>
           </CardContent>
 
-          <CardFooter className="border-t border-[#1E3347] pt-5 flex justify-end gap-3">
-            <Button 
-              variant="outline" 
-              type="button" 
-              onClick={() => navigate("/servers")}
-              className="border-[#1E3347] text-slate-300 hover:bg-[#162638]"
-            >
+          <CardFooter className="border-t border-line pt-5 flex justify-end gap-3">
+            <Button variant="outline" type="button" onClick={() => navigate("/servers")}>
               Cancel
             </Button>
-            <Button 
-              variant="gold" 
-              type="submit" 
-              disabled={mutation.isPending}
-              className="gap-2 font-medium"
-            >
-              {mutation.isPending ? "Registering..." : "Register Edge Hub"}
+            <Button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? "Registering..." : "Register hub"}
             </Button>
           </CardFooter>
         </form>

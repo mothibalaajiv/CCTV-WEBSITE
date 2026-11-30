@@ -5,14 +5,14 @@ import api from "../../lib/api";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
-import { Badge } from "../../components/ui/badge";
-import { Camera, ArrowLeft, Shield, Cpu } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export default function CameraRegister() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
-    mac_address: ""
+    mac_address: "",
   });
 
   const mutation = useMutation({
@@ -22,78 +22,77 @@ export default function CameraRegister() {
       navigate("/cameras");
     },
     onError: (err) => {
-      alert(err.response?.data?.message || "Error registering camera unit");
-    }
+      setError(err.response?.data?.message || "Unable to register camera unit.");
+    },
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setError("");
     mutation.mutate(formData);
   };
 
   return (
-    <div className="max-w-xl mx-auto space-y-6">
+    <div className="max-w-lg mx-auto space-y-6">
       <div className="flex items-center gap-3">
         <Link to="/cameras">
-          <Button variant="outline" size="sm" className="h-9 w-9 p-0 rounded-lg">
-            <ArrowLeft className="h-4 w-4" />
+          <Button variant="outline" size="icon" aria-label="Back to camera units">
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
           </Button>
         </Link>
         <div>
-          <Badge variant="gold">PERIMETER SURVEILLANCE</Badge>
-          <h1 className="text-2xl font-bold tracking-tight text-white mt-1">
-            Register Camera Node
+          <h1 className="font-display text-2xl font-normal text-ink">
+            Register camera unit
           </h1>
+          <p className="text-sm text-ink-3">
+            Enroll an IP camera by its hardware MAC address.
+          </p>
         </div>
       </div>
-      
-      <Card className="border-[#1E3347] bg-[#101D2B] shadow-2xl">
+
+      <Card>
         <form onSubmit={handleSubmit}>
-          <CardHeader className="border-b border-[#1E3347] pb-5">
-            <div className="flex items-center gap-2">
-              <Camera className="h-4 w-4 text-[#C6A66B]" />
-              <CardTitle className="text-base text-white font-semibold">Optical Sensor Details</CardTitle>
-            </div>
-            <CardDescription className="text-xs text-[#8FA2B5]">
-              Enroll an authorized IP surveillance unit by registering its hardware MAC signature.
+          <CardHeader className="border-b border-line pb-4">
+            <CardTitle>Camera hardware details</CardTitle>
+            <CardDescription>
+              Once registered, local edge hubs automatically detect and stream this unit on demand.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4 pt-6">
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Cpu className="h-3.5 w-3.5 text-[#C6A66B]" />
-                Hardware MAC Address
+            {error && (
+              <div
+                role="alert"
+                className="rounded-lg border border-status-err-line bg-status-err-bg px-3.5 py-2.5 text-sm text-status-err"
+              >
+                {error}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label htmlFor="camera-mac" className="block text-sm font-medium text-ink">
+                Hardware MAC address
               </label>
-              <Input 
-                required 
-                className="bg-[#0B1520] border-[#1E3347] text-white focus:border-[#C6A66B] font-mono placeholder:text-[#8FA2B5]/50 h-10"
-                placeholder="e.g. 00:1A:79:11:22:33"
+              <Input
+                id="camera-mac"
+                required
+                className="font-mono"
+                placeholder="00:1A:79:11:22:33"
                 value={formData.mac_address}
-                onChange={e => setFormData({...formData, mac_address: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, mac_address: e.target.value })}
               />
-              <p className="text-[11px] text-[#8FA2B5]">
-                Standard 12-character hexadecimal MAC address printed on the camera chassis or packaging.
+              <p className="text-xs text-ink-3">
+                Printed on the camera housing label in colon-separated hex format.
               </p>
             </div>
           </CardContent>
 
-          <CardFooter className="border-t border-[#1E3347] pt-5 flex justify-end gap-3">
-            <Button 
-              variant="outline" 
-              type="button" 
-              onClick={() => navigate("/cameras")}
-              className="border-[#1E3347] text-slate-300 hover:bg-[#162638]"
-            >
+          <CardFooter className="border-t border-line pt-5 flex justify-end gap-3">
+            <Button variant="outline" type="button" onClick={() => navigate("/cameras")}>
               Cancel
             </Button>
-            <Button 
-              variant="gold" 
-              type="submit"
-              disabled={mutation.isPending}
-              className="gap-2 font-medium"
-            >
-              {mutation.isPending ? "Registering..." : "Register Camera Unit"}
+            <Button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? "Registering..." : "Register camera"}
             </Button>
           </CardFooter>
         </form>

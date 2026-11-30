@@ -3,8 +3,10 @@ import { useState } from "react";
 import api from "../../lib/api";
 import HlsPlayer from "./HlsPlayer";
 import { useAuth } from "../../hooks/useAuth";
-import { Pencil, Check, X, Building2, Video, ShieldCheck, Eye, Radio } from "lucide-react";
+import { PageHeader } from "../../components/ui/page-header";
 import { Badge } from "../../components/ui/badge";
+import { Card } from "../../components/ui/card";
+import { Pencil, Check, X, Video } from "lucide-react";
 
 const EditableTitle = ({ camera, updateCameraMutation, fallbackName }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -21,36 +23,48 @@ const EditableTitle = ({ camera, updateCameraMutation, fallbackName }) => {
 
   if (isEditing) {
     return (
-      <div className="flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
-        <input 
-          className="bg-[#0B1520] border border-[#C6A66B] rounded px-2 py-0.5 text-white text-xs focus:outline-none"
-          value={value} 
-          onChange={e => setValue(e.target.value)} 
-          onKeyDown={e => e.key === 'Enter' && handleSave()}
-          autoFocus 
+      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+        <input
+          className="h-8 rounded-lg border border-accent bg-surface px-2.5 text-sm text-ink focus:outline-none"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSave()}
+          autoFocus
         />
-        <button onClick={handleSave} className="text-[#C6A66B] hover:text-[#D4B982]">
-          <Check className="h-3.5 w-3.5" />
+        <button
+          type="button"
+          onClick={handleSave}
+          aria-label="Save location name"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-status-ok hover:bg-status-ok-bg"
+        >
+          <Check className="h-4 w-4" strokeWidth={1.5} />
         </button>
-        <button onClick={() => { setIsEditing(false); setValue(camera.location_name); }} className="text-[#8FA2B5] hover:text-white">
-          <X className="h-3.5 w-3.5" />
+        <button
+          type="button"
+          onClick={() => {
+            setIsEditing(false);
+            setValue(camera.location_name);
+          }}
+          aria-label="Cancel editing"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-muted"
+        >
+          <X className="h-4 w-4" strokeWidth={1.5} />
         </button>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-2 group">
-      <span className="font-semibold text-white">{camera.location_name}</span>
-      <span className="text-[11px] font-mono text-[#C6A66B] px-1.5 py-0.2 rounded bg-[#C6A66B]/15 border border-[#C6A66B]/30">
-        #{camera.camera_code}
-      </span>
-      <button 
+    <div className="flex items-center justify-between gap-2 group">
+      <span className="truncate font-medium text-ink">{camera.location_name}</span>
+      <button
+        type="button"
         onClick={() => setIsEditing(true)}
-        className="opacity-0 group-hover:opacity-100 transition-opacity text-[#8FA2B5] hover:text-[#C6A66B]"
-        title="Edit Location Label"
+        className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 rounded-md text-ink-3 hover:text-accent"
+        aria-label="Rename camera location"
+        title="Edit location label"
       >
-        <Pencil className="h-3 w-3" />
+        <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
       </button>
     </div>
   );
@@ -73,12 +87,12 @@ export default function LiveStreams() {
 
   const { data: servers } = useQuery({
     queryKey: ["servers"],
-    queryFn: () => api.get("/servers").then(res => res.data)
+    queryFn: () => api.get("/servers").then((res) => res.data),
   });
 
   const { data: sites } = useQuery({
     queryKey: ["sites"],
-    queryFn: () => api.get("/sites").then(res => res.data)
+    queryFn: () => api.get("/sites").then((res) => res.data),
   });
 
   const pauseMutation = useMutation({
@@ -93,39 +107,38 @@ export default function LiveStreams() {
 
   const updateCameraMutation = useMutation({
     mutationFn: ({ id, data }) => api.put(`/cameras/${id}`, data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cameras"] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cameras"] }),
   });
 
   if (isLoadingStreams || isLoadingCameras) {
     return (
-      <div className="flex h-96 items-center justify-center text-[#8FA2B5] text-sm">
-        <div className="flex items-center gap-3">
-          <div className="h-5 w-5 border-2 border-[#C6A66B] border-t-transparent rounded-full animate-spin" />
-          <span>Connecting to AdaCurve Live Surveillance Mesh...</span>
-        </div>
+      <div className="flex h-80 items-center justify-center text-sm text-ink-3">
+        Loading live surveillance feeds...
       </div>
     );
   }
 
   // Group streams by Site
   const groupedStreams = {};
-  streams?.forEach(stream => {
-    const camera = cameras?.find(c => String(c.camera_code) === String(stream.camera_code));
+  streams?.forEach((stream) => {
+    const camera = cameras?.find((c) => String(c.camera_code) === String(stream.camera_code));
     let siteName = null;
 
     if (camera?.current_site || camera?.site_id) {
       const siteId = camera.current_site || camera.site_id;
-      const site = sites?.find(s => String(s.site_id) === String(siteId));
+      const site = sites?.find((s) => String(s.site_id) === String(siteId));
       if (site) siteName = `${site.site_name} (Site ${site.site_id})`;
     }
 
     if (!siteName && stream.local_server_mac) {
-      const server = servers?.find(s => String(s.mac_address).toLowerCase() === String(stream.local_server_mac).toLowerCase());
+      const server = servers?.find(
+        (s) => String(s.mac_address).toLowerCase() === String(stream.local_server_mac).toLowerCase()
+      );
       if (server) {
-        const site = sites?.find(s => String(s.local_server_id) === String(server.server_id));
+        const site = sites?.find((s) => String(s.local_server_id) === String(server.server_id));
         if (site) siteName = `${site.site_name} (Site ${site.site_id})`;
       }
-    } 
+    }
 
     if (!siteName && sites && sites.length > 0) {
       const primarySite = sites[0];
@@ -133,7 +146,7 @@ export default function LiveStreams() {
     }
 
     if (!siteName) {
-      siteName = "KECT - TBI (Site 101)";
+      siteName = "Primary Property Site";
     }
 
     if (!groupedStreams[siteName]) groupedStreams[siteName] = [];
@@ -141,65 +154,43 @@ export default function LiveStreams() {
   });
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1E3347] pb-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Badge variant="gold">TRANSPARENT CLIENT STREAMING</Badge>
-            <span className="text-xs text-[#8FA2B5] font-mono">ON-DEMAND LEASE PROTOCOL</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Live Property Surveillance Feeds
-          </h1>
-          <p className="text-xs sm:text-sm text-[#8FA2B5] max-w-2xl">
-            Direct, verifiable video telemetry across active AdaCurve real estate development perimeters.
-          </p>
-        </div>
+    <div className="space-y-8">
+      <PageHeader
+        title="Live property surveillance"
+        description="Direct video feeds across active AdaCurve development perimeters, streamed on demand."
+        action={
+          <Badge variant="secondary" className="px-3 py-1.5 text-sm">
+            {streams?.length || 0} camera units
+          </Badge>
+        }
+      />
 
-        <div className="flex items-center gap-2">
-          <div className="px-3 py-1.5 rounded-lg bg-[#101D2B] border border-[#1E3347] flex items-center gap-2 text-xs text-[#D4B982]">
-            <Radio className="h-3.5 w-3.5 text-[#C6A66B] animate-pulse" />
-            <span className="font-semibold">{streams?.length || 0} Total Units Configured</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Stream Feeds Grouped by Site */}
-      {Object.keys(groupedStreams).map(site => (
-        <div key={site} className="space-y-4">
-          <div className="flex items-center justify-between bg-[#101D2B] border border-[#1E3347] p-4 rounded-xl shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-[#162638] border border-[#C6A66B]/30 flex items-center justify-center text-[#C6A66B]">
-                <Building2 className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
-                  {site}
-                </h2>
-                <p className="text-xs text-[#8FA2B5]">
-                  Active development site &bull; Continuous local recording verified
-                </p>
-              </div>
+      {Object.keys(groupedStreams).map((site) => (
+        <section key={site} className="space-y-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between border-b border-line pb-3">
+            <div>
+              <h2 className="font-display text-2xl font-normal text-ink">{site}</h2>
+              <p className="text-sm text-ink-3">Continuous local retention verified</p>
             </div>
-
-            <Badge variant="gold" className="text-xs">
-              {groupedStreams[site].length} {groupedStreams[site].length === 1 ? "Camera Feed" : "Camera Feeds"}
-            </Badge>
+            <span className="text-xs font-medium text-ink-3 tabular-nums">
+              {groupedStreams[site].length}{" "}
+              {groupedStreams[site].length === 1 ? "camera feed" : "camera feeds"}
+            </span>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {groupedStreams[site].map(({ stream, camera }) => (
-              <HlsPlayer 
-                key={stream._id} 
-                url={stream.hls_url} 
+              <HlsPlayer
+                key={stream._id}
+                url={stream.hls_url}
+                cameraCode={stream.camera_code}
                 title={
-                  <EditableTitle 
-                    camera={camera} 
-                    updateCameraMutation={updateCameraMutation} 
+                  <EditableTitle
+                    camera={camera}
+                    updateCameraMutation={updateCameraMutation}
                     fallbackName={`Camera ${stream.camera_code}`}
                   />
-                } 
+                }
                 status={stream.status}
                 isAdmin={isAdmin}
                 onPause={() => pauseMutation.mutate(stream.camera_code)}
@@ -208,17 +199,19 @@ export default function LiveStreams() {
               />
             ))}
           </div>
-        </div>
+        </section>
       ))}
 
       {streams?.length === 0 && (
-        <div className="p-12 text-center rounded-2xl border border-[#1E3347] bg-[#101D2B] space-y-3">
-          <Video className="h-10 w-10 text-[#8FA2B5]/40 mx-auto" />
-          <h3 className="text-base font-semibold text-white">No Stream Channels Configured</h3>
-          <p className="text-xs text-[#8FA2B5] max-w-md mx-auto">
-            Once property cameras are registered and associated with a local server, live on-demand feeds will appear here.
+        <Card className="p-12 text-center space-y-2">
+          <Video className="h-8 w-8 text-ink-3 mx-auto" strokeWidth={1.5} />
+          <h3 className="font-display text-xl font-normal text-ink">
+            No stream channels configured
+          </h3>
+          <p className="text-sm text-ink-3 max-w-md mx-auto">
+            Register cameras and assign them to a site edge server to view live feeds here.
           </p>
-        </div>
+        </Card>
       )}
     </div>
   );

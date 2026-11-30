@@ -1,53 +1,60 @@
 @import "tailwindcss";
-
-@layer theme {
-  :root {
-    --color-background: #0b1520;
-    --color-foreground: #f4f5f3;
-    --color-card: #101d2b;
-    --color-card-foreground: #f4f5f3;
-    --color-surface: #101d2b;
-    --color-surface-elevated: #162638;
-    --color-primary: #c6a66b;
-    --color-primary-foreground: #0b1520;
-    --color-secondary: #243b50;
-    --color-secondary-foreground: #f4f5f3;
-    --color-muted: #1a2c3d;
-    --color-muted-foreground: #8fa2b5;
-    --color-accent: #243b50;
-    --color-accent-foreground: #c6a66b;
-    --color-destructive: #991b1b;
-    --color-destructive-foreground: #ffffff;
-    --color-border: #1e3347;
-    --color-input: #1e3347;
-    --color-ring: #c6a66b;
-    --radius: 0.625rem;
-  }
-}
+@import "./tokens.css";
 
 @layer base {
   * {
-    border-color: var(--color-border);
-  }
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    border-color: var(--line);
   }
 
-  /* Custom subtle scrollbar */
+  html {
+    font-family: var(--font-body);
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4 {
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Custom subtle cream scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #0b1520;
+    background: var(--bg);
   }
   ::-webkit-scrollbar-thumb {
-    background: #243b50;
+    background: var(--muted);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #c6a66b;
+    background: var(--text-3);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
