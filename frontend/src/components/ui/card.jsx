@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "../../lib/utils"
 
 const Card = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("rounded-xl border bg-card text-card-foreground shadow", className)} {...props} />
+  <div ref={ref} className={cn("rounded-xl border border-[#1E3347] bg-[#101D2B]/95 text-[#F4F5F3] shadow-md shadow-black/25 backdrop-blur-sm", className)} {...props} />
 ))
 Card.displayName = "Card"
 

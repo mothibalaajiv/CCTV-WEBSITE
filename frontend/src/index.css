@@ -2,24 +2,26 @@
 
 @layer theme {
   :root {
-    --color-background: #0f172a;
-    --color-foreground: #f8fafc;
-    --color-card: #1e293b;
-    --color-card-foreground: #f8fafc;
-    --color-primary: #3b82f6;
-    --color-primary-foreground: #ffffff;
-    --color-secondary: #334155;
-    --color-secondary-foreground: #f8fafc;
-    --color-muted: #334155;
-    --color-muted-foreground: #94a3b8;
-    --color-accent: #2563eb;
-    --color-accent-foreground: #ffffff;
-    --color-destructive: #ef4444;
+    --color-background: #0b1520;
+    --color-foreground: #f4f5f3;
+    --color-card: #101d2b;
+    --color-card-foreground: #f4f5f3;
+    --color-surface: #101d2b;
+    --color-surface-elevated: #162638;
+    --color-primary: #c6a66b;
+    --color-primary-foreground: #0b1520;
+    --color-secondary: #243b50;
+    --color-secondary-foreground: #f4f5f3;
+    --color-muted: #1a2c3d;
+    --color-muted-foreground: #8fa2b5;
+    --color-accent: #243b50;
+    --color-accent-foreground: #c6a66b;
+    --color-destructive: #991b1b;
     --color-destructive-foreground: #ffffff;
-    --color-border: #334155;
-    --color-input: #334155;
-    --color-ring: #3b82f6;
-    --radius: 0.5rem;
+    --color-border: #1e3347;
+    --color-input: #1e3347;
+    --color-ring: #c6a66b;
+    --radius: 0.625rem;
   }
 }
 
@@ -30,5 +32,22 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b1520;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #243b50;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #c6a66b;
   }
 }
