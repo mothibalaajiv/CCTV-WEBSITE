@@ -1,12 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import api from "../../lib/api";
 import HlsPlayer from "./HlsPlayer";
 import { useAuth } from "../../hooks/useAuth";
 import { PageHeader } from "../../components/ui/page-header";
 import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
-import { Pencil, Check, X, Video } from "lucide-react";
+import { Select } from "../../components/ui/select";
+import { Pencil, Check, X, Video, Building2, Camera } from "lucide-react";
 
 const EditableTitle = ({ camera, updateCameraMutation, fallbackName }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -59,7 +61,10 @@ const EditableTitle = ({ camera, updateCameraMutation, fallbackName }) => {
       <span className="truncate font-medium text-ink">{camera.location_name}</span>
       <button
         type="button"
-        onClick={() => setIsEditing(true)}
+        onClick={() => {
+          setValue(camera.location_name || "");
+          setIsEditing(true);
+        }}
         className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100 transition-opacity flex h-9 w-9 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:text-accent hover:bg-subtle"
         aria-label="Rename camera location"
         title="Edit location label"
@@ -74,6 +79,9 @@ export default function LiveStreams() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
+
+  const [selectedSiteId, setSelectedSiteId] = useState("");
+  const [selectedCameraCode, setSelectedCameraCode] = useState("");
 
   const { data: streams, isLoading: isLoadingStreams } = useQuery({
     queryKey: ["streams"],
@@ -90,7 +98,7 @@ export default function LiveStreams() {
     queryFn: () => api.get("/servers").then((res) => res.data),
   });
 
-  const { data: sites } = useQuery({
+  const { data: sites, isLoading: isLoadingSites } = useQuery({
     queryKey: ["sites"],
     queryFn: () => api.get("/sites").then((res) => res.data),
   });
@@ -110,106 +118,238 @@ export default function LiveStreams() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cameras"] }),
   });
 
-  if (isLoadingStreams || isLoadingCameras) {
+  const { siteOptions, itemsBySite } = useMemo(() => {
+    const map = {};
+    const options = [];
+    const seenSiteIds = new Set();
+
+    const ensureSite = (id, label) => {
+      if (!seenSiteIds.has(id)) {
+        seenSiteIds.add(id);
+        options.push({ id, label });
+      }
+      if (!map[id]) map[id] = [];
+    };
+
+    sites?.forEach((site) => {
+      const id = String(site.site_id);
+      ensureSite(id, `${site.site_name} (Site #${site.site_id})`);
+    });
+
+    const resolveSiteId = (stream, camera) => {
+      if (camera?.current_site || camera?.site_id) {
+        const sId = String(camera.current_site || camera.site_id);
+        const matchedSite = sites?.find((s) => String(s.site_id) === sId);
+        if (matchedSite) return String(matchedSite.site_id);
+      }
+      if (stream?.local_server_mac) {
+        const srv = servers?.find(
+          (s) => String(s.mac_address).toLowerCase() === String(stream.local_server_mac).toLowerCase()
+        );
+        if (srv) {
+          const matchedSite = sites?.find((s) => String(s.local_server_id) === String(srv.server_id));
+          if (matchedSite) return String(matchedSite.site_id);
+        }
+      }
+      if (sites && sites.length > 0) {
+        return String(sites[0].site_id);
+      }
+      return "default";
+    };
+
+    const addedCodesBySite = {};
+    const markAdded = (siteId, code) => {
+      if (!addedCodesBySite[siteId]) addedCodesBySite[siteId] = new Set();
+      addedCodesBySite[siteId].add(String(code));
+    };
+
+    // Add active streams first
+    streams?.forEach((stream) => {
+      const camera = cameras?.find((c) => String(c.camera_code) === String(stream.camera_code));
+      const siteId = resolveSiteId(stream, camera);
+      if (siteId === "default") {
+        ensureSite("default", "Primary Property Site");
+      }
+      const code = String(stream.camera_code);
+      if (!addedCodesBySite[siteId]?.has(code)) {
+        markAdded(siteId, code);
+        map[siteId].push({
+          cameraCode: code,
+          locationName: camera?.location_name || `Camera ${code}`,
+          camera,
+          stream,
+        });
+      }
+    });
+
+    // Also include registered cameras for each site (even if currently paused/offline)
+    cameras?.forEach((camera) => {
+      const siteId = resolveSiteId(null, camera);
+      if (siteId === "default") {
+        ensureSite("default", "Primary Property Site");
+      }
+      const code = String(camera.camera_code);
+      if (!addedCodesBySite[siteId]?.has(code)) {
+        markAdded(siteId, code);
+        map[siteId].push({
+          cameraCode: code,
+          locationName: camera.location_name || `Camera ${code}`,
+          camera,
+          stream: null,
+        });
+      }
+    });
+
+    return { siteOptions: options, itemsBySite: map };
+  }, [sites, streams, cameras, servers]);
+
+  if (isLoadingStreams || isLoadingCameras || isLoadingSites) {
     return (
       <div className="flex h-80 items-center justify-center text-sm text-ink-3">
-        Loading live surveillance feeds...
+        Loading site and camera directory...
       </div>
     );
   }
 
-  // Group streams by Site
-  const groupedStreams = {};
-  streams?.forEach((stream) => {
-    const camera = cameras?.find((c) => String(c.camera_code) === String(stream.camera_code));
-    let siteName = null;
+  const camerasForSite = selectedSiteId ? itemsBySite[selectedSiteId] || [] : [];
+  const selectedEntry = camerasForSite.find((item) => item.cameraCode === selectedCameraCode) || null;
+  const selectedSiteLabel = siteOptions.find((s) => s.id === selectedSiteId)?.label || "";
 
-    if (camera?.current_site || camera?.site_id) {
-      const siteId = camera.current_site || camera.site_id;
-      const site = sites?.find((s) => String(s.site_id) === String(siteId));
-      if (site) siteName = `${site.site_name} (Site ${site.site_id})`;
-    }
-
-    if (!siteName && stream.local_server_mac) {
-      const server = servers?.find(
-        (s) => String(s.mac_address).toLowerCase() === String(stream.local_server_mac).toLowerCase()
-      );
-      if (server) {
-        const site = sites?.find((s) => String(s.local_server_id) === String(server.server_id));
-        if (site) siteName = `${site.site_name} (Site ${site.site_id})`;
-      }
-    }
-
-    if (!siteName && sites && sites.length > 0) {
-      const primarySite = sites[0];
-      siteName = `${primarySite.site_name} (Site ${primarySite.site_id})`;
-    }
-
-    if (!siteName) {
-      siteName = "Primary Property Site";
-    }
-
-    if (!groupedStreams[siteName]) groupedStreams[siteName] = [];
-    groupedStreams[siteName].push({ stream, camera });
-  });
+  const handleSiteChange = (e) => {
+    setSelectedSiteId(e.target.value);
+    setSelectedCameraCode("");
+  };
 
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
         title="Live property surveillance"
-        description="Direct video feeds across active AdaCurve development perimeters, streamed on demand."
+        description="Select a property site and camera location to initiate a single on-demand live stream without overloading the cloud hub."
         action={
           <Badge variant="secondary" className="px-3 py-1.5 text-sm">
-            {streams?.length || 0} camera units
+            {siteOptions.length} {siteOptions.length === 1 ? "site" : "sites"} available
           </Badge>
         }
       />
 
-      {Object.keys(groupedStreams).map((site) => (
-        <section key={site} className="space-y-4">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between border-b border-line pb-3">
-            <div>
-              <h2 className="font-display text-xl sm:text-2xl font-normal text-ink">{site}</h2>
-              <p className="text-xs sm:text-sm text-ink-3">Continuous local retention verified</p>
-            </div>
-            <span className="text-xs font-medium text-ink-3 tabular-nums">
-              {groupedStreams[site].length}{" "}
-              {groupedStreams[site].length === 1 ? "camera feed" : "camera feeds"}
-            </span>
+      {/* Cascading Site -> Camera Selection Controls */}
+      <Card className="p-4 sm:p-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+          {/* Dropdown 1: Select Site */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="live-site-select"
+              className="flex items-center gap-2 text-sm font-medium text-ink"
+            >
+              <Building2 className="h-4 w-4 text-accent" strokeWidth={1.5} />
+              <span>1. Property site</span>
+            </label>
+            <Select
+              id="live-site-select"
+              value={selectedSiteId}
+              onChange={handleSiteChange}
+            >
+              <option value="">Select a development site...</option>
+              {siteOptions.map((site) => (
+                <option key={site.id} value={site.id}>
+                  {site.label}
+                </option>
+              ))}
+            </Select>
+            <p className="text-xs text-ink-3">
+              Choose the estate you wish to inspect first.
+            </p>
           </div>
 
-          <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {groupedStreams[site].map(({ stream, camera }) => (
-              <HlsPlayer
-                key={stream._id}
-                url={stream.hls_url}
-                cameraCode={stream.camera_code}
-                title={
-                  <EditableTitle
-                    camera={camera}
-                    updateCameraMutation={updateCameraMutation}
-                    fallbackName={`Camera ${stream.camera_code}`}
-                  />
-                }
-                status={stream.status}
-                isAdmin={isAdmin}
-                onPause={() => pauseMutation.mutate(stream.camera_code)}
-                onResume={() => resumeMutation.mutate(stream.camera_code)}
-                isPending={pauseMutation.isPending || resumeMutation.isPending}
-              />
-            ))}
+          {/* Dropdown 2: Select Camera Location (disabled until site is chosen) */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="live-camera-select"
+              className="flex items-center gap-2 text-sm font-medium text-ink"
+            >
+              <Camera className="h-4 w-4 text-accent" strokeWidth={1.5} />
+              <span>2. Camera location</span>
+            </label>
+            <Select
+              id="live-camera-select"
+              value={selectedCameraCode}
+              onChange={(e) => setSelectedCameraCode(e.target.value)}
+              disabled={!selectedSiteId}
+            >
+              <option value="">
+                {!selectedSiteId
+                  ? "Select a site first..."
+                  : camerasForSite.length === 0
+                  ? "No cameras configured for this site"
+                  : "Select camera location..."}
+              </option>
+              {camerasForSite.map((item) => (
+                <option key={item.cameraCode} value={item.cameraCode}>
+                  {item.locationName} (Unit #{item.cameraCode})
+                  {!item.stream ? " — Standby / Offline" : ""}
+                </option>
+              ))}
+            </Select>
+            <p className="text-xs text-ink-3">
+              {selectedSiteId
+                ? `${camerasForSite.length} ${camerasForSite.length === 1 ? "camera" : "cameras"} available at this site.`
+                : "Enabled once a property site is selected."}
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      {/* Single On-Demand Stream Viewport */}
+      {selectedEntry ? (
+        <section className="space-y-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-3">
+            <div>
+              <p className="text-xs text-ink-3">{selectedSiteLabel}</p>
+              <h2 className="font-display text-xl sm:text-2xl font-normal text-ink">
+                {selectedEntry.locationName}
+              </h2>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedCameraCode("")}
+            >
+              Close stream
+            </Button>
+          </div>
+
+          <div className="max-w-3xl">
+            <HlsPlayer
+              key={`${selectedSiteId}-${selectedEntry.cameraCode}`}
+              url={selectedEntry.stream?.hls_url || ""}
+              cameraCode={selectedEntry.cameraCode}
+              title={
+                <EditableTitle
+                  camera={selectedEntry.camera}
+                  updateCameraMutation={updateCameraMutation}
+                  fallbackName={selectedEntry.locationName}
+                />
+              }
+              status={selectedEntry.stream ? selectedEntry.stream.status : "paused"}
+              isAdmin={isAdmin}
+              onPause={() => pauseMutation.mutate(selectedEntry.cameraCode)}
+              onResume={() => resumeMutation.mutate(selectedEntry.cameraCode)}
+              isPending={pauseMutation.isPending || resumeMutation.isPending}
+            />
           </div>
         </section>
-      ))}
-
-      {streams?.length === 0 && (
-        <Card className="p-8 sm:p-12 text-center space-y-2">
+      ) : (
+        <Card className="p-8 sm:p-12 text-center space-y-2.5">
           <Video className="h-8 w-8 text-ink-3 mx-auto" strokeWidth={1.5} />
-          <h3 className="font-display text-xl font-normal text-ink">
-            No stream channels configured
-          </h3>
+          <h2 className="font-display text-xl font-normal text-ink">
+            {!selectedSiteId
+              ? "Select a property site to begin"
+              : "Select a camera location to stream"}
+          </h2>
           <p className="text-sm text-ink-3 max-w-md mx-auto">
-            Register cameras and assign them to a site edge server to view live feeds here.
+            {!selectedSiteId
+              ? "Streams remain idle until you select a specific site and camera, keeping cloud relay load low."
+              : "Choose a camera location from the second dropdown above to establish its live stream lease."}
           </p>
         </Card>
       )}
