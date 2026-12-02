@@ -21,12 +21,17 @@ import SearchResults from "./features/search/SearchResults";
 import LocalServers from "./features/servers/LocalServers";
 import LocalServerRegister from "./features/servers/LocalServerRegister";
 import ServerDiagnostics from "./features/servers/ServerDiagnostics";
+import LocationUpdater from "./features/public/LocationUpdater";
 
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          {/* Standalone Unlisted Field Utility (direct URL access only) */}
+          <Route path="/location-updater" element={<LocationUpdater />} />
+          <Route path="/camera-location-updater" element={<LocationUpdater />} />
+
           {/* Public Routes */}
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<Login />} />

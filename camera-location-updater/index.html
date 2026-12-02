@@ -3,29 +3,83 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Camera Footage Rename</title>
+    <title>AdaCurve — Camera Location Updater</title>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <div id="app">
-      <header>
-        <h1>Camera Footage Rename</h1>
-      </header>
-      
-      <main>
-        <div class="form-container">
-          <div class="form-group">
-            <label for="cameraId">Camera ID</label>
-            <input type="text" id="cameraId" class="location-input" placeholder="Enter Camera ID (e.g. 100001)">
+      <header class="brand-header">
+        <div class="brand-row">
+          <img src="/logo.png" alt="AdaCurve logo" class="brand-logo" width="72" height="40" />
+          <div class="brand-text">
+            <span class="brand-name">AdaCurve</span>
+            <span class="brand-sub">Field technician utility</span>
           </div>
-          <div class="form-group">
-            <label for="locationName">Location Name</label>
-            <input type="text" id="locationName" class="location-input" placeholder="Enter new location name">
-          </div>
-          <button id="saveBtn" class="btn-save">Save</button>
-          <div id="statusMessage" class="status-message"></div>
         </div>
+        <h1>Camera location updater</h1>
+        <p class="subtitle">Update the physical zone label for an installed camera unit.</p>
+      </header>
+
+      <main>
+        <form id="updaterForm" class="card" novalidate>
+          <div class="card-header">
+            <h2>Camera assignment</h2>
+            <p>Choose an existing camera from the directory or enter its Camera ID directly.</p>
+          </div>
+
+          <div class="card-body">
+            <div class="form-group">
+              <div class="label-row">
+                <label for="cameraSelect">Select camera unit</label>
+                <button type="button" id="refreshBtn" class="btn-link">Refresh</button>
+              </div>
+              <select id="cameraSelect" class="control-input">
+                <option value="">Loading registered cameras...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="cameraId">Camera ID</label>
+              <input
+                type="text"
+                id="cameraId"
+                class="control-input mono"
+                placeholder="Enter Camera ID (e.g. 100001)"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="locationName">New location name</label>
+              <input
+                type="text"
+                id="locationName"
+                class="control-input"
+                placeholder="Enter new location name (e.g. Main Gate)"
+                autocomplete="off"
+              />
+              <p id="currentHint" class="field-hint"></p>
+            </div>
+
+            <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="card-footer">
+            <button type="submit" id="saveBtn" class="btn-save">Save location</button>
+          </div>
+        </form>
       </main>
+
+      <footer class="footer-note">
+        AdaCurve Property Oversight · Direct technician access only
+      </footer>
     </div>
     <script type="module" src="/main.js"></script>
   </body>

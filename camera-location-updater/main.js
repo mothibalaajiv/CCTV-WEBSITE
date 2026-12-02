@@ -27,24 +27,102 @@ const getApiBaseUrl = () => {
 
 const API_BASE = getApiBaseUrl();
 
-document.getElementById('saveBtn').addEventListener('click', async () => {
-  const cameraId = document.getElementById('cameraId').value.trim();
-  const locationName = document.getElementById('locationName').value.trim();
-  const statusMsg = document.getElementById('statusMessage');
-  const btnSave = document.getElementById('saveBtn');
+const cameraSelect = document.getElementById('cameraSelect');
+const cameraIdInput = document.getElementById('cameraId');
+const locationInput = document.getElementById('locationName');
+const currentHint = document.getElementById('currentHint');
+const statusMsg = document.getElementById('statusMessage');
+const btnSave = document.getElementById('saveBtn');
+const refreshBtn = document.getElementById('refreshBtn');
+const updaterForm = document.getElementById('updaterForm');
 
-  statusMsg.textContent = '';
-  statusMsg.className = 'status-message';
+let camerasList = [];
+
+function showStatus(type, message) {
+  statusMsg.textContent = message;
+  statusMsg.className = type ? `status-message ${type}` : 'status-message';
+}
+
+function updateCurrentHint(code) {
+  const matched = camerasList.find((c) => String(c.camera_code) === String(code.trim()));
+  if (matched && matched.location_name) {
+    currentHint.textContent = `Current label: ${matched.location_name}`;
+  } else {
+    currentHint.textContent = '';
+  }
+}
+
+async function fetchCameras() {
+  refreshBtn.disabled = true;
+  cameraSelect.disabled = true;
+  cameraSelect.innerHTML = '<option value="">Loading registered cameras...</option>';
+
+  try {
+    const res = await fetch(`${API_BASE}/cameras`);
+    const json = await res.json();
+    camerasList = Array.isArray(json?.data) ? json.data : [];
+
+    cameraSelect.innerHTML = '';
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = camerasList.length
+      ? 'Choose from registered cameras...'
+      : 'No cameras loaded — enter ID below';
+    cameraSelect.appendChild(defaultOpt);
+
+    camerasList.forEach((cam) => {
+      const opt = document.createElement('option');
+      opt.value = String(cam.camera_code);
+      opt.textContent = `#${cam.camera_code} — ${cam.location_name || 'Unassigned zone'}`;
+      cameraSelect.appendChild(opt);
+    });
+  } catch (err) {
+    console.error('Failed to load public cameras:', err);
+    cameraSelect.innerHTML = '<option value="">Lookup unavailable — enter ID below</option>';
+    camerasList = [];
+  } finally {
+    cameraSelect.disabled = false;
+    refreshBtn.disabled = false;
+  }
+}
+
+cameraSelect.addEventListener('change', () => {
+  const code = cameraSelect.value;
+  cameraIdInput.value = code;
+  showStatus('', '');
+  const matched = camerasList.find((c) => String(c.camera_code) === String(code));
+  locationInput.value = matched?.location_name || '';
+  updateCurrentHint(code);
+});
+
+cameraIdInput.addEventListener('input', () => {
+  const val = cameraIdInput.value.trim();
+  const matched = camerasList.find((c) => String(c.camera_code) === val);
+  cameraSelect.value = matched ? String(matched.camera_code) : '';
+  updateCurrentHint(val);
+  showStatus('', '');
+});
+
+locationInput.addEventListener('input', () => {
+  showStatus('', '');
+});
+
+refreshBtn.addEventListener('click', fetchCameras);
+
+updaterForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const cameraId = cameraIdInput.value.trim();
+  const locationName = locationInput.value.trim();
+
+  showStatus('', '');
 
   if (!cameraId) {
-    statusMsg.textContent = 'Please enter a Camera ID.';
-    statusMsg.classList.add('error');
+    showStatus('error', 'Please select or enter a Camera ID.');
     return;
   }
 
   if (!locationName) {
-    statusMsg.textContent = 'Please enter a Location Name.';
-    statusMsg.classList.add('error');
+    showStatus('error', 'Please enter a new Location Name.');
     return;
   }
 
@@ -52,35 +130,35 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
   btnSave.textContent = 'Saving...';
 
   try {
-    const res = await fetch(`${API_BASE}/cameras/${cameraId}/location`, {
+    const res = await fetch(`${API_BASE}/cameras/${encodeURIComponent(cameraId)}/location`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ location_name: locationName })
+      body: JSON.stringify({ location_name: locationName }),
     });
-    
+
     const json = await res.json();
-    
-    if (res.status === 404 || json.message === "Camera not found") {
-      statusMsg.textContent = 'Camera ID doesn\'t exist.';
-      statusMsg.classList.add('error');
-    } else if (res.ok && json.status === "success") {
-      statusMsg.textContent = 'Location updated successfully!';
-      statusMsg.classList.add('success');
-      // Clear inputs
-      document.getElementById('cameraId').value = '';
-      document.getElementById('locationName').value = '';
+
+    if (res.status === 404 || json.message === 'Camera not found') {
+      showStatus('error', 'Camera ID does not exist.');
+    } else if (res.ok && json.status === 'success') {
+      showStatus('success', `Updated camera #${cameraId} to "${locationName}".`);
+      cameraIdInput.value = '';
+      locationInput.value = '';
+      cameraSelect.value = '';
+      currentHint.textContent = '';
+      await fetchCameras();
     } else {
-      statusMsg.textContent = json.message || 'Failed to update location.';
-      statusMsg.classList.add('error');
+      showStatus('error', json.message || 'Failed to update camera location.');
     }
   } catch (error) {
-    console.error("Failed to update camera location", error);
-    statusMsg.textContent = 'Error: Cannot connect to the server.';
-    statusMsg.classList.add('error');
+    console.error('Failed to update camera location', error);
+    showStatus('error', 'Error: Cannot connect to the server.');
   } finally {
     btnSave.disabled = false;
-    btnSave.textContent = 'Save';
+    btnSave.textContent = 'Save location';
   }
 });
+
+fetchCameras();
