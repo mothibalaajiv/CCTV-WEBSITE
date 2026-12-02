@@ -11,7 +11,7 @@ export default function SearchResults() {
 
   const { data: results, isLoading } = useQuery({
     queryKey: ["search", query],
-    queryFn: () => api.get(`/system/search?q=${query}`).then((res) => res.data),
+    queryFn: () => api.get(`/system/search?q=${encodeURIComponent(query)}`).then((res) => res.data),
     enabled: !!query,
   });
 

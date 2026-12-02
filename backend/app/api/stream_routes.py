@@ -147,7 +147,9 @@ def pause_stream():
     tags:
       - Streams
     """
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
+    if not data.get('camera_code'):
+        return jsonify({"status": "error", "message": "Missing camera_code"}), 400
     stream = StreamService.pause_stream(data['camera_code'])
     return jsonify({"status": "success", "data": stream})
 
@@ -160,6 +162,8 @@ def resume_stream():
     tags:
       - Streams
     """
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
+    if not data.get('camera_code'):
+        return jsonify({"status": "error", "message": "Missing camera_code"}), 400
     stream = StreamService.resume_stream(data['camera_code'])
     return jsonify({"status": "success", "data": stream})

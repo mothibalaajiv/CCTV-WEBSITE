@@ -163,7 +163,7 @@ export default function MainLayout() {
       >
         {/* Brand Header */}
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
-          <Link to="/dashboard" className="flex items-center gap-2 min-w-0">
+          <Link to={user?.role === "admin" ? "/dashboard" : "/live"} className="flex items-center gap-2 min-w-0">
             <img
               src={logoImg}
               alt="AdaCurve logo"

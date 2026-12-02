@@ -18,8 +18,8 @@ def get_public_cameras():
 
 @public_bp.route('/cameras/<camera_code>/location', methods=['PUT'])
 def update_camera_location(camera_code):
-    data = request.get_json()
-    location_name = data.get('location_name')
+    data = request.get_json(silent=True) or {}
+    location_name = (data.get('location_name') or '').strip()
     if not location_name:
         return jsonify({"status": "error", "message": "Location name is required"}), 400
         

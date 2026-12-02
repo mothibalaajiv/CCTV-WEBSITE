@@ -22,8 +22,8 @@ export default function Login() {
     setError("");
     setIsLoading(true);
     try {
-      await login(username, password);
-      navigate("/dashboard");
+      const loggedInUser = await login(username, password);
+      navigate(loggedInUser?.role === "admin" ? "/dashboard" : "/live");
     } catch (err) {
       setError(err.response?.data?.message || "Invalid username or password. Verify your credentials and try again.");
     } finally {

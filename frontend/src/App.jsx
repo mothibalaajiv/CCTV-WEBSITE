@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider } from "./hooks/useAuth";
+import { AuthProvider, useAuth } from "./hooks/useAuth";
 import AuthLayout from "./layouts/AuthLayout";
 import MainLayout from "./layouts/MainLayout";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
@@ -23,6 +23,11 @@ import LocalServerRegister from "./features/servers/LocalServerRegister";
 import ServerDiagnostics from "./features/servers/ServerDiagnostics";
 import LocationUpdater from "./features/public/LocationUpdater";
 
+function RoleHomeRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={user?.role === "admin" ? "/dashboard" : "/live"} replace />;
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -40,22 +45,22 @@ function App() {
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
             <Route element={<MainLayout />}>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/sites" element={<Sites />} />
-              <Route path="/sites/create" element={<CreateSite />} />
-              <Route path="/cameras" element={<Cameras />} />
-              <Route path="/cameras/register" element={<CameraRegister />} />
-              <Route path="/servers" element={<LocalServers />} />
-              <Route path="/servers/register" element={<LocalServerRegister />} />
-              <Route path="/troubleshooting" element={<ServerDiagnostics />} />
+              <Route path="/" element={<RoleHomeRedirect />} />
               <Route path="/live" element={<LiveStreams />} />
-              <Route path="/camera-history" element={<CameraHistory />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/search" element={<SearchResults />} />
 
               {/* Admin Only Routes */}
               <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/sites" element={<Sites />} />
+                <Route path="/sites/create" element={<CreateSite />} />
+                <Route path="/cameras" element={<Cameras />} />
+                <Route path="/cameras/register" element={<CameraRegister />} />
+                <Route path="/servers" element={<LocalServers />} />
+                <Route path="/servers/register" element={<LocalServerRegister />} />
+                <Route path="/troubleshooting" element={<ServerDiagnostics />} />
+                <Route path="/camera-history" element={<CameraHistory />} />
                 <Route path="/users" element={<Users />} />
                 <Route path="/users/create" element={<CreateUser />} />
               </Route>
