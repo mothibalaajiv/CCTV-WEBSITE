@@ -83,7 +83,7 @@ export default function Users() {
                 <div className="flex items-center justify-between py-2 gap-4">
                   <span className="text-xs text-ink-3">Created</span>
                   <span className="font-mono text-xs text-ink-3 tabular-nums">
-                    {new Date(user.created_at || Date.now()).toLocaleDateString()}
+                    {user.created_at ? new Date(user.created_at).toLocaleDateString() : "—"}
                   </span>
                 </div>
               </div>
@@ -147,7 +147,7 @@ export default function Users() {
                     )}
                   </TableCell>
                   <TableCell className="font-mono text-xs text-ink-3 tabular-nums">
-                    {new Date(user.created_at || Date.now()).toLocaleDateString()}
+                    {user.created_at ? new Date(user.created_at).toLocaleDateString() : "—"}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button

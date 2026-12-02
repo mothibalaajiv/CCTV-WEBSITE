@@ -149,7 +149,10 @@ export default function ServerDiagnostics() {
               <>
                 {/* Mobile Camera Telemetry Cards */}
                 <div className="space-y-3 md:hidden">
-                  {server.cameras.map((cam, idx) => (
+                  {server.cameras.map((cam, idx) => {
+                    const isPingReachable =
+                      cam.ping_status === true || String(cam.ping_status).toLowerCase() === "online";
+                    return (
                     <div
                       key={cam.camera_mac || idx}
                       className="rounded-xl border border-line bg-bg/50 p-4 space-y-3"
@@ -174,8 +177,8 @@ export default function ServerDiagnostics() {
                         <div className="flex items-center justify-between py-2 gap-2">
                           <span className="text-ink-3">Network &amp; RTSP</span>
                           <div className="flex flex-wrap justify-end gap-1.5">
-                            <Badge variant={cam.ping_status ? "success" : "destructive"}>
-                              {cam.ping_status ? "Reachable" : "Offline"}
+                            <Badge variant={isPingReachable ? "success" : "destructive"}>
+                              {isPingReachable ? "Reachable" : "Offline"}
                             </Badge>
                             <Badge variant={cam.rtsp_reachable ? "secondary" : "destructive"}>
                               {cam.rtsp_reachable ? "RTSP active" : "RTSP failed"}
@@ -208,7 +211,7 @@ export default function ServerDiagnostics() {
                         )}
                       </div>
                     </div>
-                  ))}
+                  );})}
                 </div>
 
                 {/* Desktop Table */}
@@ -225,7 +228,10 @@ export default function ServerDiagnostics() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {server.cameras.map((cam, idx) => (
+                      {server.cameras.map((cam, idx) => {
+                        const isPingReachable =
+                          cam.ping_status === true || String(cam.ping_status).toLowerCase() === "online";
+                        return (
                         <TableRow key={cam.camera_mac || idx}>
                           <TableCell>
                             <div className="font-medium text-ink">{cam.location_name || "Property zone"}</div>
@@ -235,8 +241,8 @@ export default function ServerDiagnostics() {
                           </TableCell>
                           <TableCell>
                             <div className="flex flex-col gap-1 items-start">
-                              <Badge variant={cam.ping_status ? "success" : "destructive"}>
-                                {cam.ping_status ? "Ping reachable" : "Unreachable"}
+                              <Badge variant={isPingReachable ? "success" : "destructive"}>
+                                {isPingReachable ? "Ping reachable" : "Unreachable"}
                               </Badge>
                               <Badge variant={cam.rtsp_reachable ? "secondary" : "destructive"}>
                                 {cam.rtsp_reachable ? "RTSP active" : "RTSP failed"}
@@ -275,7 +281,8 @@ export default function ServerDiagnostics() {
                             )}
                           </TableCell>
                         </TableRow>
-                      ))}
+                        );
+                      })}
                     </TableBody>
                   </Table>
                 </div>

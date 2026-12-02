@@ -28,7 +28,10 @@ export default function Cameras() {
 
   const toggleStatusMutation = useMutation({
     mutationFn: ({ id, is_active }) => api.put(`/cameras/${id}/status`, { is_active }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cameras", "streams"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cameras"] });
+      queryClient.invalidateQueries({ queryKey: ["streams"] });
+    },
   });
 
   const handleDelete = (camera) => {

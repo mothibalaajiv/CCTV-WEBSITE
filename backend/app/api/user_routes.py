@@ -19,7 +19,7 @@ def create_user():
     return jsonify({"status": "success", "data": user}), 201
 
 @user_bp.route('/', methods=['GET'])
-@jwt_required()
+@admin_required()
 def get_users():
     """
     List all users

@@ -16,7 +16,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { cn } from "../lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import api from "../lib/api";
@@ -109,15 +109,18 @@ const NavItem = ({ to, icon: Icon, children, onClick, badge }) => {
 export default function MainLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [sidebarPath, setSidebarPath] = useState(null);
+  const [searchPath, setSearchPath] = useState(null);
   const [searchValue, setSearchValue] = useState("");
   const location = useLocation();
 
-  useEffect(() => {
-    setSidebarOpen(false);
-    setMobileSearchOpen(false);
-  }, [location.pathname]);
+  const sidebarOpen = sidebarPath === location.pathname;
+  const mobileSearchOpen = searchPath === location.pathname;
+  const setSidebarOpen = (open) => setSidebarPath(open ? location.pathname : null);
+  const setMobileSearchOpen = (openOrUpdater) => {
+    const next = typeof openOrUpdater === "function" ? openOrUpdater(mobileSearchOpen) : openOrUpdater;
+    setSearchPath(next ? location.pathname : null);
+  };
 
   const handleLogout = () => {
     logout();

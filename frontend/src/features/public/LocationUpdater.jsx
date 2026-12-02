@@ -15,8 +15,7 @@ export default function LocationUpdater() {
   const [isSaving, setIsSaving] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
 
-  const fetchCameras = useCallback(async () => {
-    setLoadingCameras(true);
+  const loadCameras = useCallback(async () => {
     try {
       const res = await api.get("/public/cameras");
       const list = Array.isArray(res.data) ? res.data : [];
@@ -29,9 +28,28 @@ export default function LocationUpdater() {
     }
   }, []);
 
+  const fetchCameras = useCallback(async () => {
+    setLoadingCameras(true);
+    await loadCameras();
+  }, [loadCameras]);
+
   useEffect(() => {
-    fetchCameras();
-  }, [fetchCameras]);
+    let active = true;
+    api
+      .get("/public/cameras")
+      .then((res) => {
+        if (active) setCameras(Array.isArray(res.data) ? res.data : []);
+      })
+      .catch(() => {
+        if (active) setCameras([]);
+      })
+      .finally(() => {
+        if (active) setLoadingCameras(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSelectCamera = (e) => {
     const selectedCode = e.target.value;

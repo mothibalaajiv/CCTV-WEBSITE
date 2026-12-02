@@ -14,7 +14,7 @@ export function AuthProvider({ children }) {
         try {
           const res = await api.get("/users/me");
           setUser(res.data.user);
-        } catch (error) {
+        } catch {
           localStorage.removeItem("token");
         }
       }
@@ -41,6 +41,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   return useContext(AuthContext);
 };
