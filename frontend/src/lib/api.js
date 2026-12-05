@@ -13,12 +13,21 @@ const getApiBaseUrl = () => {
     return url;
   }
 
-  // Automatic detection when hosted on Render
-  if (typeof window !== "undefined" && window.location.hostname.includes("onrender.com")) {
-    return "https://cctv-vms-backend.onrender.com/api";
+  // Local development fallback (localhost, loopback, or LAN IP)
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    const isLocal =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host.startsWith("192.168.") ||
+      host.startsWith("10.");
+    if (isLocal) {
+      return `http://${host}:5000/api`;
+    }
   }
 
-  return `http://${window.location.hostname}:5000/api`;
+  // Production hosting fallback (adacurve.com, Vercel, Render)
+  return "https://cctv-vms-backend.onrender.com/api";
 };
 
 const api = axios.create({
