@@ -21,12 +21,12 @@ export default function Dashboard() {
     queryFn: () => api.get("/system/dashboard").then((res) => res.data),
   });
 
-  const { data: sites } = useQuery({
+  const { data: sites, isLoading: isLoadingSites, isError: isSitesError } = useQuery({
     queryKey: ["sites"],
     queryFn: () => api.get("/sites").then((res) => res.data),
   });
 
-  if (isLoading) {
+  if (isLoading || isLoadingSites) {
     return (
       <div className="flex h-80 items-center justify-center text-sm text-ink-3">
         Loading portfolio overview...
@@ -120,7 +120,11 @@ export default function Dashboard() {
           </div>
 
           <Card className="overflow-hidden">
-            {sites?.length ? (
+            {isSitesError ? (
+              <div className="p-8 text-center text-sm text-status-err">
+                Unable to load property sites right now.
+              </div>
+            ) : sites?.length ? (
               <div className="divide-y divide-line">
                 {sites.map((site) => (
                   <div
