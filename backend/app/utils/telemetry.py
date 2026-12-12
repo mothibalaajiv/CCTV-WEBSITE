@@ -1,8 +1,19 @@
 import os
+import re
 import json
 import urllib.request
 from datetime import datetime, timezone, timedelta
 from app.extensions import db
+
+
+def normalize_mac(mac):
+    """Return canonical lowercase colon-separated MAC ('aa:bb:cc:dd:ee:ff') or ''."""
+    if not mac or not isinstance(mac, str):
+        return ''
+    cleaned = re.sub(r'[^a-fA-F0-9]', '', mac).lower()
+    if len(cleaned) != 12:
+        return mac.strip().lower()
+    return ':'.join(cleaned[i:i+2] for i in range(0, 12, 2))
 
 def parse_timestamp(ts):
     if not ts:

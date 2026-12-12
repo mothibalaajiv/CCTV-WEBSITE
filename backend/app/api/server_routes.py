@@ -17,47 +17,29 @@ def register_server():
     return jsonify({"status": "success", "data": server}), 201
 
 from datetime import datetime, timezone, timedelta
-from app.utils.telemetry import parse_timestamp, is_telemetry_fresh, fetch_cloud_diagnostics, camera_matches
+from app.utils.telemetry import parse_timestamp, is_telemetry_fresh, fetch_cloud_diagnostics, camera_matches, normalize_mac
+
 
 def _find_matching_diagnostic(server, cloud_data, now_utc, all_servers_count=1):
     if not cloud_data:
         return None, False
 
-    s_mac = (server.get('mac_address') or '').lower().strip()
-    s_host = (server.get('hostname') or '').lower().strip()
+    s_mac = normalize_mac(server.get('mac_address') or '')
+    if not s_mac:
+        return None, False
 
     all_ts = [parse_timestamp(d.get('timestamp')) for d in cloud_data]
     max_cloud_ts = max(all_ts) if all_ts else None
 
-    # Sort newest first
+    # Sort newest first and match strictly by registered server MAC
     sorted_diag = sorted(cloud_data, key=lambda d: parse_timestamp(d.get('timestamp')), reverse=True)
 
-    # 1. First priority: Fresh report matching MAC, hostname, or single server setup
     for d in sorted_diag:
-        d_mac = (d.get('local_server_mac') or '').lower().strip()
-        d_host = (d.get('hostname') or '').lower().strip()
-        d_time = parse_timestamp(d.get('timestamp'))
-        is_recent = is_telemetry_fresh(d_time, now_utc, max_cloud_ts, window_seconds=300)
-
-        if is_recent:
-            if (s_mac and d_mac == s_mac) or (s_host and d_host == s_host) or all_servers_count == 1:
-                return d, True
-
-    # 2. Second priority: Any report matching MAC or hostname
-    for d in sorted_diag:
-        d_mac = (d.get('local_server_mac') or '').lower().strip()
-        d_host = (d.get('hostname') or '').lower().strip()
-        if (s_mac and d_mac == s_mac) or (s_host and d_host == s_host):
+        d_mac = normalize_mac(d.get('local_server_mac') or '')
+        if d_mac == s_mac:
             d_time = parse_timestamp(d.get('timestamp'))
             is_recent = is_telemetry_fresh(d_time, now_utc, max_cloud_ts, window_seconds=300)
             return d, is_recent
-
-    # 3. Third priority: Single server fallback to latest available entry
-    if all_servers_count == 1 and len(sorted_diag) > 0:
-        d = sorted_diag[0]
-        d_time = parse_timestamp(d.get('timestamp'))
-        is_recent = is_telemetry_fresh(d_time, now_utc, max_cloud_ts, window_seconds=300)
-        return d, is_recent
 
     return None, False
 
@@ -214,7 +196,17 @@ def get_server_diagnostics():
                     "last_checked": c_diag.get('last_checked') or datetime.utcnow().isoformat() + "Z"
                 })
         else:
-            for db_cam in cameras:
+            from app.repositories.site_repo import SiteRepository
+            mapped_sites = [
+                str(st.get('site_id'))
+                for st in SiteRepository.find_all()
+                if str(st.get('local_server_id') or '') == str(s.get('server_id') or '')
+            ]
+            site_cameras = [
+                c for c in cameras
+                if mapped_sites and str(c.get('current_site') or c.get('site_id') or '') in mapped_sites
+            ]
+            for db_cam in site_cameras:
                 cam_code = db_cam.get('camera_code', '100001')
                 cam_mac = db_cam.get('mac_address', '')
                 loc_name = db_cam.get('location_name', 'TBI Front Gate')

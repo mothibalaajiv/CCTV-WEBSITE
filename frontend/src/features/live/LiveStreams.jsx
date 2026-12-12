@@ -137,24 +137,26 @@ export default function LiveStreams() {
     });
 
     const resolveSiteId = (stream, camera) => {
+      if (stream?.site_id) {
+        const matchedSite = sites?.find((s) => String(s.site_id) === String(stream.site_id));
+        if (matchedSite) return String(matchedSite.site_id);
+      }
       if (camera?.current_site || camera?.site_id) {
         const sId = String(camera.current_site || camera.site_id);
         const matchedSite = sites?.find((s) => String(s.site_id) === sId);
         if (matchedSite) return String(matchedSite.site_id);
       }
       if (stream?.local_server_mac) {
+        const normStreamMac = String(stream.local_server_mac).replace(/[^a-f0-9]/gi, "").toLowerCase();
         const srv = servers?.find(
-          (s) => String(s.mac_address).toLowerCase() === String(stream.local_server_mac).toLowerCase()
+          (s) => String(s.mac_address || "").replace(/[^a-f0-9]/gi, "").toLowerCase() === normStreamMac
         );
         if (srv) {
           const matchedSite = sites?.find((s) => String(s.local_server_id) === String(srv.server_id));
           if (matchedSite) return String(matchedSite.site_id);
         }
       }
-      if (sites && sites.length > 0) {
-        return String(sites[0].site_id);
-      }
-      return "default";
+      return null;
     };
 
     const addedCodesBySite = {};
@@ -163,13 +165,11 @@ export default function LiveStreams() {
       addedCodesBySite[siteId].add(String(code));
     };
 
-    // Add active streams first
+    // Add active streams whose server & site are genuinely authorized
     streams?.forEach((stream) => {
       const camera = cameras?.find((c) => String(c.camera_code) === String(stream.camera_code));
       const siteId = resolveSiteId(stream, camera);
-      if (siteId === "default") {
-        ensureSite("default", "Primary Property Site");
-      }
+      if (!siteId) return;
       const code = String(stream.camera_code);
       if (!addedCodesBySite[siteId]?.has(code)) {
         markAdded(siteId, code);
@@ -182,12 +182,10 @@ export default function LiveStreams() {
       }
     });
 
-    // Also include registered cameras for each site (even if currently paused/offline)
+    // Also include registered cameras already mapped to a site (even if currently paused/offline)
     cameras?.forEach((camera) => {
       const siteId = resolveSiteId(null, camera);
-      if (siteId === "default") {
-        ensureSite("default", "Primary Property Site");
-      }
+      if (!siteId) return;
       const code = String(camera.camera_code);
       if (!addedCodesBySite[siteId]?.has(code)) {
         markAdded(siteId, code);

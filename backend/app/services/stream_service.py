@@ -88,60 +88,89 @@ class StreamService:
 
         from app.repositories.camera_repo import CameraRepository
         from app.repositories.server_repo import LocalServerRepository
+        from app.repositories.site_repo import SiteRepository
         from app.repositories.stream_repo import StreamRepository
-        
+        from app.utils.telemetry import normalize_mac
+
         all_cameras = list(CameraRepository.find_all())
         all_servers = list(LocalServerRepository.find_all())
-        
+        all_sites = list(SiteRepository.find_all())
+
         seen_cameras = set()
         valid_streams = []
-        
-        # Sort so that streams from the active local server are processed first
-        active_server_macs = [srv.get('mac_address', '').lower() for srv in all_servers if srv.get('is_active')]
+
+        # Map active registered servers by normalized MAC
+        active_servers_by_mac = {
+            normalize_mac(srv.get('mac_address')): srv
+            for srv in all_servers
+            if srv.get('is_active') and srv.get('mac_address')
+        }
         cloud_data_sorted = sorted(
-            cloud_data, 
-            key=lambda s: 0 if (s.get('local_server_mac') or '').lower() in active_server_macs else 1
+            cloud_data,
+            key=lambda s: 0 if normalize_mac(s.get('local_server_mac')) in active_servers_by_mac else 1
         )
-        
+
         for s in cloud_data_sorted:
-            camera_mac = (s.get('camera_mac') or '').lower()
-            server_mac = s.get('local_server_mac')
-            
+            camera_mac = normalize_mac(s.get('camera_mac'))
+            server_mac = normalize_mac(s.get('local_server_mac'))
+
             if not camera_mac or not server_mac:
                 continue
-                
+
             # 1. Check if camera is registered (checking mac_address and mac_aliases case-insensitively)
             camera = next((
-                c for c in all_cameras 
-                if (c.get('mac_address') or '').lower() == camera_mac 
-                or camera_mac in [(a or '').lower() for a in c.get('mac_aliases', [])]
+                c for c in all_cameras
+                if normalize_mac(c.get('mac_address')) == camera_mac
+                or camera_mac in [normalize_mac(a) for a in c.get('mac_aliases', [])]
             ), None)
-            
+
             if not camera or not camera.get('is_active'):
                 continue
-                
+
             camera_code = camera.get('camera_code')
             if camera_code in seen_cameras:
                 continue
-                
-            # 2. Check if local server MAC is registered or fallback to active registered server
-            server = next((srv for srv in all_servers if srv.get('mac_address', '').lower() == server_mac.lower() and srv.get('is_active')), None)
-            if not server:
-                server = next((srv for srv in all_servers if srv.get('is_active')), None)
+
+            # 2. Strictly require that local_server_mac is registered AND active
+            server = active_servers_by_mac.get(server_mac)
             if not server:
                 continue
-                
+
+            # 3. Strictly require that this active Edge Hub is assigned to an active Site
+            site = next((
+                st for st in all_sites
+                if str(st.get('local_server_id') or '') == str(server.get('server_id') or '')
+                and str(st.get('status', 'active')).lower() == 'active'
+            ), None)
+            if not site:
+                continue
+
+            site_id = str(site.get('site_id'))
+            current_site = camera.get('current_site') or camera.get('site_id')
+            if str(current_site or '') != site_id:
+                try:
+                    if not current_site:
+                        CameraRepository.update(camera['_id'], {"current_site": site_id})
+                    else:
+                        from app.services.camera_service import CameraService
+                        CameraService.update_camera_site(camera_code, site_id)
+                except Exception:
+                    pass
+
             hls_url = s.get('hls_url')
             if not hls_url:
                 continue
 
             existing_stream = StreamRepository.find_by_camera_code(camera_code)
-            
+
             stream_data = {
                 "camera_code": camera_code,
                 "stream_name": camera.get('location_name', camera_code),
                 "hls_url": hls_url,
                 "local_server_mac": server_mac,
+                "server_id": str(server.get('server_id') or ''),
+                "site_id": site_id,
+                "site_name": site.get('site_name'),
                 "camera_mac": camera.get('mac_address', camera_mac),
                 "camera_ip": s.get('camera_ip') or camera.get('current_ip'),
                 "last_seen": datetime.now(timezone.utc)

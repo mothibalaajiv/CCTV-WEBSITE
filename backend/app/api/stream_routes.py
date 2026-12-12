@@ -15,7 +15,7 @@ def get_streams():
     streams = StreamService.get_all_streams()
     
     from datetime import datetime, timezone
-    from app.utils.telemetry import parse_timestamp, is_telemetry_fresh, fetch_cloud_diagnostics
+    from app.utils.telemetry import parse_timestamp, is_telemetry_fresh, fetch_cloud_diagnostics, normalize_mac
     
     cloud_data = fetch_cloud_diagnostics()
     now_utc = datetime.now(timezone.utc)
@@ -29,10 +29,11 @@ def get_streams():
 
     active_streams = []
     for stream in streams:
-        s_mac = stream.get('local_server_mac', '')
-        matching_diag = next((d for d in cloud_data if d.get('local_server_mac', '').lower() == s_mac.lower()), None)
-        if not matching_diag and len(cloud_data) > 0:
-            matching_diag = cloud_data[0]
+        s_mac = normalize_mac(stream.get('local_server_mac', ''))
+        matching_diag = next(
+            (d for d in cloud_data if normalize_mac(d.get('local_server_mac', '')) == s_mac),
+            None
+        )
             
         is_online = False
         if matching_diag:
