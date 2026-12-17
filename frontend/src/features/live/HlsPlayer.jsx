@@ -41,13 +41,13 @@ export default function HlsPlayer({ url, title, cameraCode, status, isAdmin, onP
         setHasSignal(false);
         setIsLoading(false);
         if (hls) hls.destroy();
-      }, 15000);
+      }, 45000);
 
       if (Hls.isSupported()) {
         hls = new Hls({
           manifestLoadingTimeOut: 15000,
-          manifestLoadingMaxRetry: 5,
-          manifestLoadingRetryDelay: 1000,
+          manifestLoadingMaxRetry: 12,
+          manifestLoadingRetryDelay: 1500,
           levelLoadingTimeOut: 15000,
           levelLoadingMaxRetry: 5,
           fragLoadingTimeOut: 20000,
