@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AdaCurve — System Testing Documentation</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm 18mm 16mm;
+    @top-right {
+      content: "AdaCurve Property Oversight — System Testing Documentation";
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 8.5pt;
+      color: #6B7280;
+    }
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 8.5pt;
+      color: #6B7280;
+    }
+  }
+
+  :root {
+    --crimson: #991B1B;
+    --crimson-dark: #7F1D1D;
+    --cream: #FAF7F2;
+    --ink: #141413;
+    --ink-2: #3F3F46;
+    --ink-3: #6B7280;
+    --line: #E4E4E7;
+    --pass-bg: #DCFCE7;
+    --pass-ink: #166534;
+    --warn-bg: #FFFBEB;
+    --warn-ink: #92400E;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 9.8pt;
+    line-height: 1.5;
+    color: var(--ink);
+    background: #FFFFFF;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--crimson);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .header-title h1 {
+    font-size: 19pt;
+    margin: 0;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .header-title p {
+    margin: 2px 0 0 0;
+    font-size: 10.5pt;
+    color: var(--crimson);
+    font-style: italic;
+  }
+  .header img {
+    height: 46px;
+    width: auto;
+  }
+
+  h2 {
+    font-size: 12pt;
+    color: var(--crimson);
+    margin: 15px 0 7px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 8px 0; color: var(--ink-2); }
+  ul { margin: 4px 0 10px 0; padding-left: 18px; color: var(--ink-2); }
+  li { margin-bottom: 4px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.6pt;
+    background: #F4F4F5;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 12px 0;
+    font-size: 9pt;
+  }
+  th {
+    background: var(--crimson);
+    color: #FFFFFF;
+    text-align: left;
+    padding: 6.5px 8px;
+    font-weight: 600;
+    border: 1px solid var(--crimson-dark);
+  }
+  td {
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--ink-2);
+  }
+  tr { page-break-inside: avoid; }
+  .meta-table td:first-child {
+    width: 24%;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--cream);
+  }
+  td.pass {
+    background: var(--pass-bg);
+    color: var(--pass-ink);
+    font-weight: 700;
+    text-align: center;
+    vertical-align: middle;
+    width: 66px;
+  }
+
+  .callout {
+    background: var(--warn-bg);
+    border: 1px solid #FDE68A;
+    border-left: 4px solid #D97706;
+    padding: 8px 11px;
+    border-radius: 4px;
+    font-size: 9pt;
+    color: var(--warn-ink);
+    margin: 8px 0 12px 0;
+    page-break-inside: avoid;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-title">
+      <h1>System Testing Documentation</h1>
+      <p>AdaCurve Property Oversight — Wireless CCTV Monitoring System (v2.0)</p>
+    </div>
+    <img src="assets/adacurve_logo.png" alt="AdaCurve Logo" />
+  </div>
+
+  <table class="meta-table">
+    <tbody>
+      <tr><td>Test Cycle Date</td><td>December 12 – December 17, 2026</td></tr>
+      <tr><td>System Under Test</td><td>AdaCurve Web Portal (<code>adacurve.com</code>), Render Backend API, Cloud Streaming Hub (<code>104.251.214.177</code>), and Portable Local Agent (<code>CCTV-Agent.exe</code>)</td></tr>
+      <tr><td>Test Type</td><td>End-to-End API &amp; RBAC Audit, On-Demand Stream Lease &amp; UI Verification, Edge Hub Router MAC Authorization, Network DoH &amp; RTSP Validation</td></tr>
+      <tr><td>Overall Result</td><td><strong>All Verified Automated &amp; Integration Tests Passed</strong> (1 operational precondition noted below)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1. Scope of Testing</h2>
+  <p>
+    Verification covered the upgraded AdaCurve v2.0 platform across all layers: Flask API authentication and role-based access control, production Vercel/Render/Cloud/MongoDB connectivity, cascading on-demand HLS playback, strict Edge Hub router MAC authorization (blocking unregistered or hot-swapped routers), DNS-over-HTTPS (DoH) database fallback under restricted hotspot DNS, RTSP <code>DESCRIBE</code> stream validation, and local 15-minute recording output.
+  </p>
+
+  <h2>2. Test Results</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28px">#</th>
+        <th style="width:22%">Test Area</th>
+        <th>What Was Tested &amp; Verified Evidence</th>
+        <th style="width:66px;text-align:center">Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td><strong>Health, Cloud &amp; Public Routes</strong></td>
+        <td>Verified <code>/health</code>, <code>/api/health</code>, <code>/api/system/health</code>, <code>/api/system/cloud-status</code>, and <code>/api/public/cameras</code> (returning public fields only) via <code>e2e_test.py</code>. Checked live Render <code>/api/health</code> and Cloud Hub <code>/api/diagnostics</code> &amp; <code>/api/streams</code> (HTTP 200).</td>
+        <td class="pass">Pass</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><strong>Authentication &amp; RBAC Guards</strong></td>
+        <td>Confirmed 6 protected routes return <code>401</code> when unauthenticated, non-admin accounts receive <code>403</code> on admin write endpoints (users, sites, cameras, servers, pause/resume), and malformed payloads return <code>400</code>/<code>404</code>.</td>
+        <td class="pass">Pass</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><strong>Executive Overview &amp; Dashboards</strong></td>
+        <td>Verified <code>GET /api/system/dashboard</code> and <code>SystemService.get_dashboard_stats()</code> report exact registered totals and keep <code>active_streams = 0</code> when no authorized live streams are active or when unknown MAC telemetry is injected.</td>
+        <td class="pass">Pass</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><strong>Strict Edge Hub Backend Rejection</strong></td>
+        <td>Injected synthetic cloud telemetry from unregistered MAC <code>80:9f:e4:a5:40:50</code> into <code>_find_matching_diagnostic</code> and <code>StreamService.get_all_streams()</code>; confirmed backend returned <code>(None, False)</code> and <code>[]</code> streams without falling back to Site #101.</td>
+        <td class="pass">Pass</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td><strong>Live Stream Feeds &amp; UI Build</strong></td>
+        <td>Verified cascading Site &rarr; Camera selection and 45s HLS warm-up window in <code>LiveStreams.jsx</code> / <code>HlsPlayer.jsx</code>; observed live video streaming for Site #101 / Unit #100002; verified <code>npm run lint</code> and <code>vite build</code> exit cleanly (code 0).</td>
+        <td class="pass">Pass</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td><strong>Dynamic Edge Hub Router Detection &amp; Hot-Swap</strong></td>
+        <td>Verified <code>get_edge_hub_info()</code> resolved connected Ethernet gateway router MAC <code>80:9f:e4:a5:40:50</code> (<code>192.168.1.1</code>). Tested <code>LocalServerAgent._refresh_authorization()</code> across unregistered router (blocked), unplugged LAN (blocked), authorized Hub #200001/#200002, and mid-run hot-swap (halted workers and cleared camera caches).</td>
+        <td class="pass">Pass</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td><strong>MongoDB DoH Fallback Resilience</strong></td>
+        <td>Reproduced UDP port 53 DNS timeouts across <code>1.1.1.1</code>, <code>8.8.8.8</code>, <code>192.168.1.1</code>, and <code>192.168.137.1</code>; verified <code>MongoService</code> automatically connected via HTTPS DoH (<code>dns.google</code>) and preloaded 2 registered cameras cleanly.</td>
+        <td class="pass">Pass</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td><strong>RTSP DESCRIBE Path Validation &amp; 5s Heartbeat</strong></td>
+        <td>Tested <code>RTSPValidator.validate_url()</code> against a mock RTSP server: rejected <code>404 Not Found</code> on <code>/cam/realmonitor</code> (<code>False</code>) and accepted <code>200 OK</code> on <code>/video/live</code> (<code>True</code>); verified <code>HEARTBEAT_INTERVAL == 5</code> in built configuration.</td>
+        <td class="pass">Pass</td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td><strong>Local 15-Minute Recording Verification</strong></td>
+        <td>Confirmed <code>CCTV-Agent.exe</code> creates fragmented <code>.mp4</code> segments named by registered location and timestamp under <code>recordings/&lt;camera_code&gt;/</code> (e.g., <code>recordings\100002\IT_PARK_2026-12-12_14-28-23.mp4</code>) only while Edge Hub authorization succeeds.</td>
+        <td class="pass">Pass</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td><strong>Standalone Camera Location Updater</strong></td>
+        <td>Verified direct-URL route <code>/location-updater</code> (unlisted in sidebar) updates camera location names via <code>PUT /api/public/cameras/&lt;code&gt;/location</code> and rejects blank strings (<code>400</code>) or unknown codes (<code>404</code>).</td>
+        <td class="pass">Pass</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Architecture, Security &amp; On-Demand Load Verification</h2>
+  <ul>
+    <li><strong>Approach 2 On-Demand Stream Lease:</strong> Confirmed the cloud hub stays idle until a browser selects a site and camera. Viewer heartbeats (<code>/api/streams/ping-viewer</code>) trigger the site agent within its 5-second heartbeat cycle, while <code>HlsPlayer</code> allows up to 45 seconds for cold-start MediaMTX segment warm-up.</li>
+    <li><strong>Unregistered Edge Hub Containment:</strong> Confirmed neither the local executable nor the Render backend permits camera data, recordings, or live video from an unregistered router MAC to bleed onto another site (fixing the prior single-server/<code>sites[0]</code> fallback issue).</li>
+    <li><strong>Field Network Findings Resolved:</strong> Resolved two production edge cases discovered during multi-laptop testing: (a) UDP-53 DNS blocking on mobile hotspots fixed via DoH fallback, and (b) broken <code>/cam/realmonitor</code> fallback RTSP caching eliminated via 8-second FFmpeg probe checks and RTSP <code>DESCRIBE</code> validation.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Operational Precondition Observed:</strong> During final check on Laptop 1, the detected router MAC <code>1c:5f:2b:2e:26:e0</code> correctly displayed <em>Blocked</em> because Site #101 (Edge Hub #200001) still holds the prior NIC MAC <code>bc:0f:f3:d9:6b:6b</code> in MongoDB. Registering or updating Site #101's Edge Hub MAC to match the physical site router unlocks streaming automatically within 15 seconds.
+  </div>
+
+  <h2>4. Conclusion</h2>
+  <p>
+    AdaCurve v2.0 passed all API security, RBAC, backend/frontend rejection, portable Edge Hub auto-detection, hot-swap containment, DoH database fallback, RTSP validation, and live deployment connectivity checks. The rebuilt Windows agent binary (<code>CCTV-Agent.exe</code>) and production Vercel/Render codebases are synchronized and pushed to GitHub.
+  </p>
+
+  <h2>5. Test Environment</h2>
+  <table>
+    <tbody>
+      <tr><td style="width:24%;font-weight:600;background:#FAF7F2">Sites &amp; Hubs Tested</td><td>Site #101 (<code>KECT -TBI</code> / Hub #200001) &amp; Site #102 (<code>KEC SECURITY GATE</code> / Hub #200002, MAC <code>80:9f:e4:a5:40:50</code>)</td></tr>
+      <tr><td style="font-weight:600;background:#FAF7F2">Cameras Verified</td><td>Unit #100001 (<code>8e:86:dd:f6:d3:86</code>) &amp; Unit #100002 (<code>6e:4c:bc:cd:8b:ea</code> — <code>IT PARK</code> / <code>GATE 09</code>)</td></tr>
+      <tr><td style="font-weight:600;background:#FAF7F2">Cloud &amp; Hosting</td><td>Vercel (<code>https://adacurve.com</code>), Render (<code>cctv-vms-backend.onrender.com</code>), Cloud Hub (<code>104.251.214.177</code>), MongoDB Atlas (<code>vms_db</code>)</td></tr>
+      <tr><td style="font-weight:600;background:#FAF7F2">Local Agent Build</td><td>PyInstaller 6.21.0 one-file Windows binary (<code>CCTV-Agent.exe</code> + <code>ffmpeg.exe</code> + universal <code>.env</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6. Sign-off</h2>
+  <table>
+    <thead>
+      <tr><th style="width:34%">Tested By</th><th style="width:34%">Reviewed By</th><th style="width:32%">Date</th></tr>
+    </thead>
+    <tbody>
+      <tr><td style="height:28px"></td><td></td><td></td></tr>
+      <tr><td style="height:28px"></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+</body>
+</html>

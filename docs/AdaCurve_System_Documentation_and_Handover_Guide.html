@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AdaCurve — Wireless CCTV Monitoring System Documentation &amp; Handover Guide</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 20mm 16mm 18mm 16mm;
+    @top-right {
+      content: "AdaCurve — CCTV System Documentation (v2.0)";
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 8.5pt;
+      color: #6B7280;
+    }
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 8.5pt;
+      color: #6B7280;
+    }
+  }
+  @page :first {
+    @top-right { content: normal; }
+  }
+
+  :root {
+    --crimson: #991B1B;
+    --crimson-dark: #7F1D1D;
+    --crimson-soft: #FEF2F2;
+    --cream: #FAF7F2;
+    --ink: #141413;
+    --ink-2: #3F3F46;
+    --ink-3: #6B7280;
+    --line: #E4E4E7;
+    --ok: #166534;
+    --ok-bg: #F0FDF4;
+    --warn: #92400E;
+    --warn-bg: #FFFBEB;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 10pt;
+    line-height: 1.55;
+    color: var(--ink);
+    background: #FFFFFF;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cover {
+    min-height: 245mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    page-break-after: always;
+    padding: 20mm 10mm;
+  }
+  .cover-logo {
+    height: 76px;
+    width: auto;
+    margin-bottom: 18px;
+  }
+  .cover-eyebrow {
+    font-size: 9.5pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--crimson);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .cover h1 {
+    font-size: 26pt;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 10px 0;
+    letter-spacing: -0.02em;
+  }
+  .cover-sub {
+    font-size: 14pt;
+    color: var(--crimson);
+    font-weight: 500;
+    margin: 0 0 22px 0;
+  }
+  .cover-desc {
+    font-size: 11.5pt;
+    color: var(--ink-3);
+    font-style: italic;
+    max-width: 440px;
+    margin: 0 auto 44px auto;
+  }
+  .cover-meta {
+    border-top: 2px solid var(--crimson);
+    padding-top: 18px;
+    min-width: 280px;
+    color: var(--ink-2);
+    font-size: 10pt;
+  }
+  .cover-meta strong {
+    display: block;
+    font-size: 12pt;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .toc-page { page-break-after: always; }
+  .toc-title {
+    font-size: 15pt;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 10px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--crimson);
+  }
+  .toc-list { list-style: none; padding: 0; margin: 0; }
+  .toc-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 3.2px 0;
+    border-bottom: 1px dotted #D4D4D8;
+    font-size: 9.3pt;
+  }
+  .toc-item.lvl1 { font-weight: 700; color: var(--ink); margin-top: 4px; }
+  .toc-item.lvl2 { padding-left: 16px; color: var(--ink-2); font-weight: 400; }
+  .toc-sec { color: var(--crimson); font-weight: 600; font-size: 9pt; }
+
+  h2 {
+    font-size: 14.5pt;
+    color: var(--crimson);
+    margin: 18px 0 8px 0;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid var(--line);
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 11.2pt;
+    color: var(--ink);
+    margin: 14px 0 6px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 9px 0; color: var(--ink-2); }
+  ul, ol { margin: 4px 0 10px 0; padding-left: 20px; color: var(--ink-2); }
+  li { margin-bottom: 4px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.8pt;
+    background: #F4F4F5;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: var(--ink);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px 0;
+    font-size: 9.2pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--crimson);
+    color: #FFFFFF;
+    text-align: left;
+    padding: 7px 9px;
+    font-weight: 600;
+    border: 1px solid var(--crimson-dark);
+  }
+  td {
+    padding: 6.5px 9px;
+    border: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--ink-2);
+  }
+  tr:nth-child(even) td { background: #FAFAFA; }
+
+  .callout {
+    background: var(--cream);
+    border: 1px solid #E7DFD3;
+    border-left: 4px solid var(--crimson);
+    padding: 9px 12px;
+    border-radius: 4px;
+    margin: 10px 0 12px 0;
+    font-size: 9.4pt;
+    page-break-inside: avoid;
+  }
+  .callout strong { color: var(--crimson-dark); }
+
+  .figure {
+    margin: 12px 0 14px 0;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .figure img, .figure svg {
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #FFFFFF;
+  }
+  .caption {
+    font-size: 8.5pt;
+    color: var(--ink-3);
+    font-style: italic;
+    margin-top: 5px;
+  }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+  <!-- PAGE 1: COVER -->
+  <section class="cover">
+    <img class="cover-logo" src="assets/adacurve_logo.png" alt="AdaCurve Logo" />
+    <div class="cover-eyebrow">AdaCurve Property Oversight Platform</div>
+    <h1>WIRELESS CCTV MONITORING SYSTEM</h1>
+    <p class="cover-sub">for Construction &amp; Real Estate Development Sites</p>
+    <p class="cover-desc">System Architecture, Operations &amp; Handover Documentation<br/>Building Trust Through Transparency and Accountability</p>
+    <div class="cover-meta">
+      <strong>AdaCurve Technologies</strong>
+      Production Portal: https://adacurve.com<br/>
+      Document Version 2.0 &bull; December 2026
+    </div>
+  </section>
+
+  <!-- PAGE 2: TABLE OF CONTENTS -->
+  <section class="toc-page">
+    <div class="toc-title">Table of Contents</div>
+    <ul class="toc-list">
+      <li class="toc-item lvl1"><span>1. Introduction</span><span class="toc-sec">Section 1</span></li>
+      <li class="toc-item lvl2"><span>1.1 Purpose &amp; Core Value</span><span>1.1</span></li>
+      <li class="toc-item lvl2"><span>1.2 System Terminology</span><span>1.2</span></li>
+
+      <li class="toc-item lvl1"><span>2. System Architecture Overview</span><span class="toc-sec">Section 2</span></li>
+      <li class="toc-item lvl2"><span>2.1 Four-Stage Video &amp; Control Pipeline</span><span>2.1</span></li>
+      <li class="toc-item lvl2"><span>2.2 Production Hosting &amp; Communication Boundaries</span><span>2.2</span></li>
+
+      <li class="toc-item lvl1"><span>3. Physical Network at a Site</span><span class="toc-sec">Section 3</span></li>
+      <li class="toc-item lvl2"><span>3.1 Hardware Components &amp; Edge Hub Identity</span><span>3.1</span></li>
+      <li class="toc-item lvl2"><span>3.2 Why Portable Site Topology Works</span><span>3.2</span></li>
+
+      <li class="toc-item lvl1"><span>4. Portable Local Server Agent (Laptop Software)</span><span class="toc-sec">Section 4</span></li>
+      <li class="toc-item lvl2"><span>4.1 Automatic Edge Hub Router MAC Detection</span><span>4.1</span></li>
+      <li class="toc-item lvl2"><span>4.2 Strict Authorization, Hot-Swap &amp; Fail-Closed Guard</span><span>4.2</span></li>
+      <li class="toc-item lvl2"><span>4.3 Network (DoH) &amp; RTSP Validation Resilience</span><span>4.3</span></li>
+      <li class="toc-item lvl2"><span>4.4 Local Storage &amp; 15-Minute Segments</span><span>4.4</span></li>
+
+      <li class="toc-item lvl1"><span>5. Cloud Streaming Server &amp; On-Demand Lease Flow</span><span class="toc-sec">Section 5</span></li>
+      <li class="toc-item lvl2"><span>5.1 On-Demand Architecture (Approach 2)</span><span>5.1</span></li>
+      <li class="toc-item lvl2"><span>5.2 Step-by-Step Viewer Lease Lifecycle</span><span>5.2</span></li>
+
+      <li class="toc-item lvl1"><span>6. AdaCurve Web Portal (https://adacurve.com)</span><span class="toc-sec">Section 6</span></li>
+      <li class="toc-item lvl2"><span>6.1 Executive Overview</span><span>6.1</span></li>
+      <li class="toc-item lvl2"><span>6.2 Live Stream Feeds (Cascading Site &amp; Camera Player)</span><span>6.2</span></li>
+      <li class="toc-item lvl2"><span>6.3 Development Sites &amp; Camera Units</span><span>6.3</span></li>
+      <li class="toc-item lvl2"><span>6.4 Edge Hubs &amp; Health &amp; Telemetry</span><span>6.4</span></li>
+      <li class="toc-item lvl2"><span>6.5 Relocation Log, Security Notices &amp; Stakeholder Access</span><span>6.5</span></li>
+      <li class="toc-item lvl2"><span>6.6 Camera Location Updater (Standalone Field URL)</span><span>6.6</span></li>
+
+      <li class="toc-item lvl1"><span>7. Multi-Laptop Packaging &amp; Camera Movement</span><span class="toc-sec">Section 7</span></li>
+      <li class="toc-item lvl2"><span>7.1 Deploying the Portable ZIP Across Laptops</span><span>7.1</span></li>
+      <li class="toc-item lvl2"><span>7.2 Moving Camera Units &amp; Laptops Between Sites</span><span>7.2</span></li>
+
+      <li class="toc-item lvl1"><span>8. Glossary</span><span class="toc-sec">Section 8</span></li>
+    </ul>
+  </section>
+
+  <!-- SECTION 1 -->
+  <h2>1. Introduction</h2>
+  <p>
+    This guide documents the <strong>AdaCurve Wireless CCTV Monitoring System</strong> engineered for real-estate and construction development sites. AdaCurve provides transparent property oversight by pairing portable on-site camera units with automated edge recording, strict hardware-level site authorization, and bandwidth-efficient on-demand live streaming.
+  </p>
+
+  <h3>1.1 Purpose &amp; Core Value</h3>
+  <p>
+    After reading this guide, operations staff and administrators can deploy portable site kits cleanly, understand how on-demand video moves from site cameras to <code>https://adacurve.com</code>, manage hardware registrations across multiple construction sites, and diagnose network or camera issues using real-time telemetry.
+  </p>
+
+  <h3>1.2 System Terminology</h3>
+  <table>
+    <thead>
+      <tr><th style="width:24%">Term</th><th>Definition in AdaCurve v2.0</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Development Site</strong></td><td>A physical construction or real-estate project site, linked 1-to-1 with one active Edge Hub.</td></tr>
+      <tr><td><strong>Edge Hub</strong></td><td>The site's main LAN router/gateway (e.g., D-Link or Tenda router) that assigns DHCP IPs to site cameras and APs. Identified uniquely by its hardware MAC address.</td></tr>
+      <tr><td><strong>Local Server Agent</strong></td><td>The portable Windows desktop application (<code>CCTV-Agent.exe</code>) running on a site laptop wired to the Edge Hub. Discovers authorized cameras, records 15-minute local MP4 segments, and pushes live streams on demand.</td></tr>
+      <tr><td><strong>Camera Unit</strong></td><td>A wireless IP camera paired with a local TP-Link Wi-Fi bridge/router and battery pack, forming a relocatable surveillance unit.</td></tr>
+      <tr><td><strong>Cloud Streaming Hub</strong></td><td>Dedicated VPS (<code>104.251.214.177</code>) running MediaMTX + FastAPI control API for on-demand RTSP-to-HLS conversion, heartbeats (5s), and diagnostics.</td></tr>
+      <tr><td><strong>AdaCurve Portal</strong></td><td>Customer-facing web application hosted on Vercel (<code>https://adacurve.com</code>) backed by the Render API (<code>cctv-vms-backend.onrender.com</code>) and MongoDB Atlas.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 2 -->
+  <h2>2. System Architecture Overview</h2>
+  <p>
+    AdaCurve separates continuous on-site recording from on-demand cloud viewing. Full 15-minute video segments always remain on the site laptop's storage, while cloud bandwidth is consumed only when an authorized user actively selects a camera in the browser.
+  </p>
+
+  <div class="figure">
+    <svg viewBox="0 0 820 265" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;padding:8px">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#52525B"/>
+        </marker>
+        <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#991B1B"/>
+        </marker>
+      </defs>
+
+      <!-- Nodes -->
+      <rect x="14" y="42" width="150" height="68" rx="8" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5"/>
+      <text x="89" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7F1D1D">Camera Units</text>
+      <text x="89" y="85" text-anchor="middle" font-size="9.5" fill="#52525B">RTSP via EAP110 &amp;</text>
+      <text x="89" y="98" text-anchor="middle" font-size="9.5" fill="#52525B">Edge Hub Router</text>
+
+      <rect x="214" y="42" width="176" height="68" rx="8" fill="#FAF7F2" stroke="#3F3F46" stroke-width="1.5"/>
+      <text x="302" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#141413">Local Server Agent</text>
+      <text x="302" y="83" text-anchor="middle" font-size="9.5" fill="#52525B">CCTV-Agent.exe (Laptop)</text>
+      <text x="302" y="96" text-anchor="middle" font-size="9" fill="#6B7280">5s Heartbeat + Hub MAC Auth</text>
+
+      <rect x="442" y="42" width="172" height="68" rx="8" fill="#EEF2FF" stroke="#3730A3" stroke-width="1.5"/>
+      <text x="528" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#312E81">Cloud Streaming Hub</text>
+      <text x="528" y="83" text-anchor="middle" font-size="9.5" fill="#4338CA">104.251.214.177</text>
+      <text x="528" y="96" text-anchor="middle" font-size="9" fill="#52525B">MediaMTX (RTSP&rarr;HLS) + API</text>
+
+      <rect x="664" y="42" width="142" height="68" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.5"/>
+      <text x="735" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14532D">AdaCurve Portal</text>
+      <text x="735" y="83" text-anchor="middle" font-size="9.5" fill="#166534">adacurve.com (Vercel)</text>
+      <text x="735" y="96" text-anchor="middle" font-size="9" fill="#52525B">via Render Backend Proxy</text>
+
+      <!-- Bottom boxes -->
+      <rect x="224" y="168" width="156" height="58" rx="8" fill="#18181B" stroke="#18181B"/>
+      <text x="302" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Local Disk Storage</text>
+      <text x="302" y="208" text-anchor="middle" font-size="9" fill="#D4D4D8">15-min MP4 segments</text>
+      <text x="302" y="220" text-anchor="middle" font-size="8.5" fill="#A1A1AA">(Always stays on-site)</text>
+
+      <rect x="442" y="168" width="364" height="58" rx="8" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+      <text x="624" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">MongoDB Atlas (vms_db) &amp; Render API</text>
+      <text x="624" y="206" text-anchor="middle" font-size="9" fill="#78350F">Sites, Edge Hubs, Cameras, Users, Relocation Audit, Status</text>
+      <text x="624" y="218" text-anchor="middle" font-size="8.5" fill="#92400E">Backend communicates ONLY via Cloud Hub / DB (never directly to site laptop)</text>
+
+      <!-- Arrows -->
+      <line x1="164" y1="76" x2="212" y2="76" stroke="#52525B" stroke-width="1.6" marker-end="url(#arr)"/>
+      <text x="188" y="68" text-anchor="middle" font-size="8.5" fill="#52525B">RTSP</text>
+
+      <line x1="390" y1="68" x2="440" y2="68" stroke="#991B1B" stroke-width="1.6" marker-end="url(#arrRed)"/>
+      <text x="415" y="59" text-anchor="middle" font-size="8" font-weight="600" fill="#991B1B">On-Demand</text>
+      <line x1="440" y1="86" x2="392" y2="86" stroke="#52525B" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#arr)"/>
+      <text x="415" y="99" text-anchor="middle" font-size="8" fill="#52525B">Lease Poll</text>
+
+      <line x1="614" y1="76" x2="662" y2="76" stroke="#52525B" stroke-width="1.6" marker-end="url(#arr)"/>
+      <text x="638" y="68" text-anchor="middle" font-size="8.5" fill="#52525B">HTTPS</text>
+      <text x="638" y="88" text-anchor="middle" font-size="8" fill="#52525B">HLS Proxy</text>
+
+      <line x1="302" y1="110" x2="302" y2="166" stroke="#52525B" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="528" y1="110" x2="528" y2="166" stroke="#52525B" stroke-width="1.4" marker-end="url(#arr)" marker-start="url(#arr)"/>
+      <line x1="735" y1="110" x2="735" y2="166" stroke="#52525B" stroke-width="1.4" marker-end="url(#arr)" marker-start="url(#arr)"/>
+      <line x1="376" y1="110" x2="480" y2="168" stroke="#991B1B" stroke-width="1.2" stroke-dasharray="4,2" marker-end="url(#arrRed)"/>
+      <text x="436" y="136" text-anchor="middle" font-size="8" fill="#991B1B">DoH / TLS Auth</text>
+    </svg>
+    <div class="caption">Figure 1 — End-to-end AdaCurve control, recording, and on-demand streaming architecture</div>
+  </div>
+
+  <h3>2.1 Four-Stage Video &amp; Control Pipeline</h3>
+  <ol>
+    <li><strong>Capture &amp; Local LAN:</strong> Wireless camera units connect through EAP110 access points to the site's main Edge Hub router.</li>
+    <li><strong>Verification &amp; Edge Recording:</strong> The site laptop running <code>CCTV-Agent.exe</code> detects the connected Edge Hub router's MAC address, validates it against MongoDB Atlas, and continuously records registered cameras locally in 15-minute <code>.mp4</code> segments.</li>
+    <li><strong>On-Demand Cloud Relay:</strong> Every 5 seconds, the agent polls the Cloud Streaming Hub (<code>104.251.214.177:8000</code>). Only when an active viewer lease exists for a camera does FFmpeg push RTSP over TCP port 443 to MediaMTX.</li>
+    <li><strong>Secure Web Delivery:</strong> The Render backend proxies MediaMTX HLS segments over HTTPS to the Vercel frontend (<code>https://adacurve.com</code>), eliminating browser mixed-content blocks and keeping private camera IPs isolated.</li>
+  </ol>
+
+  <h3>2.2 Production Hosting &amp; Communication Boundaries</h3>
+  <table>
+    <thead>
+      <tr><th style="width:24%">Layer</th><th style="width:32%">Service / Endpoint</th><th>Responsibility</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Web Frontend</strong></td><td>Vercel (<code>https://adacurve.com</code>)</td><td>React + Vite + Tailwind/shadcn UI, responsive mobile/desktop console, unlisted <code>/location-updater</code> page.</td></tr>
+      <tr><td><strong>Backend API &amp; HLS Proxy</strong></td><td>Render (<code>cctv-vms-backend.onrender.com</code>)</td><td>Flask + JWT RBAC authentication, site/hub/camera governance, telemetry validation, and <code>/api/streams/hls/...</code> proxy.</td></tr>
+      <tr><td><strong>Cloud Streaming Hub</strong></td><td>VPS (<code>104.251.214.177</code>)</td><td>MediaMTX RTSP/HLS server + FastAPI diagnostics and viewer-lease registry (<code>/api/streams/active-viewers</code>).</td></tr>
+      <tr><td><strong>Cloud Database</strong></td><td>MongoDB Atlas (<code>vms_db</code>)</td><td>Stores <code>sites</code>, <code>local_servers</code> (Edge Hubs), <code>cameras</code>, <code>streams</code>, <code>users</code>, and <code>camera_migrations</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Network Isolation Rule:</strong> The Render backend never connects directly to any site laptop (site laptops have dynamic/private IPs behind NAT). All control commands (viewer leases) and health signals pass strictly through the Cloud Streaming Hub.
+  </div>
+
+  <!-- SECTION 3 -->
+  <h2>3. Physical Network at a Site</h2>
+  <p>
+    Every construction site operates an independent local network centered on its pre-registered <strong>Edge Hub router</strong>. Laptops running <code>CCTV-Agent.exe</code> are interchangeable field tools, whereas the Edge Hub router defines the site's permanent identity.
+  </p>
+
+  <div class="figure">
+    <svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;padding:8px">
+      <rect x="315" y="10" width="170" height="44" rx="8" fill="#4F46E5"/>
+      <text x="400" y="31" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Cloud Streaming Hub</text>
+      <text x="400" y="45" text-anchor="middle" font-size="8.5" fill="#E0E7FF">104.251.214.177 (RTSP:443 / API:8000)</text>
+
+      <rect x="290" y="80" width="220" height="50" rx="8" fill="#991B1B"/>
+      <text x="400" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Site Edge Hub Router</text>
+      <text x="400" y="118" text-anchor="middle" font-size="8.8" fill="#FEE2E2">D-Link / Tenda (Gateway + DHCP + Registered MAC)</text>
+
+      <rect x="570" y="80" width="205" height="50" rx="8" fill="#0EA5E9"/>
+      <text x="672" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Portable Site Laptop</text>
+      <text x="672" y="118" text-anchor="middle" font-size="8.8" fill="#E0F2FE">Runs CCTV-Agent.exe (Detects Router MAC)</text>
+
+      <rect x="75" y="160" width="130" height="36" rx="6" fill="#15803D"/>
+      <text x="140" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">EAP110 AP #1</text>
+      <rect x="245" y="160" width="130" height="36" rx="6" fill="#15803D"/>
+      <text x="310" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">EAP110 AP #2</text>
+      <rect x="415" y="160" width="130" height="36" rx="6" fill="#15803D"/>
+      <text x="480" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">EAP110 AP #3</text>
+
+      <rect x="55" y="218" width="145" height="34" rx="6" fill="#D97706"/>
+      <text x="127" y="239" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">Camera Unit 1 (Battery)</text>
+      <rect x="235" y="218" width="145" height="34" rx="6" fill="#D97706"/>
+      <text x="307" y="239" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">Camera Unit 2 (Battery)</text>
+      <rect x="415" y="218" width="145" height="34" rx="6" fill="#D97706"/>
+      <text x="487" y="239" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">Camera Unit 3 (Battery)</text>
+
+      <line x1="400" y1="80" x2="400" y2="54" stroke="#3F3F46" stroke-width="1.8"/>
+      <line x1="510" y1="105" x2="570" y2="105" stroke="#3F3F46" stroke-width="1.8"/>
+      <line x1="672" y1="80" x2="485" y2="32" stroke="#0EA5E9" stroke-width="1.4" stroke-dasharray="4,2"/>
+      <text x="615" y="47" font-size="8.2" fill="#0369A1">Internet Uplink (WAN or Wi-Fi Hotspot)</text>
+
+      <line x1="340" y1="130" x2="140" y2="160" stroke="#3F3F46" stroke-width="1.5"/>
+      <line x1="380" y1="130" x2="310" y2="160" stroke="#3F3F46" stroke-width="1.5"/>
+      <line x1="430" y1="130" x2="480" y2="160" stroke="#3F3F46" stroke-width="1.5"/>
+
+      <line x1="140" y1="196" x2="127" y2="218" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="310" y1="196" x2="307" y2="218" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="480" y1="196" x2="487" y2="218" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4,3"/>
+    </svg>
+    <div class="caption">Figure 2 — Physical site network topology with Edge Hub router identification</div>
+  </div>
+
+  <h3>3.1 Hardware Components &amp; Edge Hub Identity</h3>
+  <ul>
+    <li><strong>Site Edge Hub Router (D-Link / Tenda):</strong> The single LAN gateway and DHCP server for the site. Its hardware MAC address (e.g., <code>80:9f:e4:a5:40:50</code>) must be registered under <strong>Edge Hubs</strong> and linked to an active <strong>Development Site</strong>.</li>
+    <li><strong>EAP110 Access Points:</strong> Wired via Ethernet to the Edge Hub router, broadcasting a unified site SSID for camera roaming.</li>
+    <li><strong>Portable Site Laptop:</strong> Wired to the Edge Hub router via Ethernet (or Wi-Fi if wired LAN is absent), with internet access via either the router's WAN or the laptop's mobile hotspot/Wi-Fi.</li>
+    <li><strong>Camera Units:</strong> IP cameras wired to compact TP-Link client routers powered by battery packs for effortless physical relocation.</li>
+  </ul>
+
+  <h3>3.2 Why Portable Site Topology Works</h3>
+  <p>
+    Because authorization is tied to the <strong>site router's MAC address</strong> rather than the laptop's MAC or a hardcoded <code>.env</code> value, any laptop carrying the standard <code>AdaCurve-Agent</code> package can immediately serve any registered site—and swapping laptops when construction finishes requires zero code or configuration edits.
+  </p>
+
+  <!-- SECTION 4 -->
+  <h2>4. Portable Local Server Agent (Laptop Software)</h2>
+  <p>
+    The Windows desktop executable <code>CCTV-Agent.exe</code> (bundled with <code>ffmpeg.exe</code> and a universal <code>.env</code>) orchestrates discovery, authentication, local recording, diagnostics, and on-demand streaming.
+  </p>
+
+  <h3>4.1 Automatic Edge Hub Router MAC Detection</h3>
+  <ol>
+    <li><strong>Gateway Discovery:</strong> Every ~15 seconds, <code>network_utils.py</code> inspects active OS interfaces and IPv4 routing tables (<code>route print -4 0.0.0.0</code> and <code>ipconfig</code> fallback). Physical Ethernet interfaces take strict priority over Wi-Fi so a separate internet hotspot never masks the site's Edge Hub router.</li>
+    <li><strong>ARP Resolution:</strong> Resolves the gateway IP's unicast MAC address via <code>arp -a -N &lt;local_ip&gt;</code> (pinging once if uncached). It never falls back to the laptop's own NIC MAC.</li>
+    <li><strong>Dynamic Subnet Detection:</strong> With <code>LOCAL_SUBNET=auto</code>, <code>NetworkScanner</code> automatically adapts if moved to a different subnet (e.g., <code>192.168.0.0/24</code> vs <code>192.168.1.0/24</code>).</li>
+  </ol>
+
+  <h3>4.2 Strict Authorization, Hot-Swap &amp; Fail-Closed Guard</h3>
+  <ul>
+    <li>The agent queries MongoDB before scanning or transmitting. Operations are <strong>strictly blocked</strong> (amber GUI status: <code>Blocked — ...</code>) unless the detected Edge Hub MAC exists in <code>local_servers</code> with <code>is_active: true</code> <strong>and</strong> is mapped to an active site in <code>sites</code>.</li>
+    <li>The agent never forces <code>is_active: true</code> back into the database; deactivating or unassigning a hub on <code>adacurve.com</code> immediately halts scanning, recording, and cloud pushing on that laptop.</li>
+    <li>If an Ethernet cable is unplugged or swapped to another router mid-session, <code>_halt_all_operations()</code> stops all FFmpeg workers, clears camera caches and change-detector state, and marks that site's cameras offline before evaluating the new router.</li>
+  </ul>
+
+  <h3>4.3 Network (DoH) &amp; RTSP Validation Resilience</h3>
+  <ul>
+    <li><strong>DNS-over-HTTPS (DoH) MongoDB Fallback:</strong> On field hotspots or enterprise networks that block UDP port 53 DNS (causing <code>mongodb+srv://</code> SRV timeouts), <code>mongo_client.py</code> automatically resolves SRV/TXT records over HTTPS via <code>dns.google</code> and <code>cloudflare-dns.com</code>, retrying every 10 seconds if offline at startup.</li>
+    <li><strong>Verified RTSP Discovery:</strong> Candidate RTSP URLs are probed with FFmpeg (8s timeout, requiring clean <code>returncode == 0</code>) and checked via RTSP <code>OPTIONS</code> + <code>DESCRIBE</code> so <code>404 Not Found</code> paths are rejected and never cached.</li>
+  </ul>
+
+  <h3>4.4 Local Storage &amp; 15-Minute Segments</h3>
+  <p>
+    Approved cameras are recorded continuously via FFmpeg stream-copy into <code>recordings/&lt;camera_code&gt;/&lt;location_name&gt;_YYYY-MM-DD_HH-MM-SS.mp4</code> in fragmented 15-minute (<code>900s</code>) segments. Because footage remains local, interruptions to internet connectivity never halt local recording once authorized.
+  </p>
+
+  <!-- SECTION 5 -->
+  <h2 class="page-break">5. Cloud Streaming Server &amp; On-Demand Lease Flow</h2>
+
+  <h3>5.1 On-Demand Architecture (Approach 2)</h3>
+  <p>
+    In v1.0, site agents continuously pushed every camera feed to the cloud even when nobody was watching, causing avoidable VPS bandwidth and CPU load. In AdaCurve v2.0, cameras remain idle on the cloud relay until a logged-in user opens a camera stream.
+  </p>
+
+  <h3>5.2 Step-by-Step Viewer Lease Lifecycle</h3>
+  <ol>
+    <li><strong>User Selection:</strong> On the <strong>Live stream feeds</strong> page, the user picks a <em>Property site</em> and then a <em>Camera location</em>.</li>
+    <li><strong>Lease Activation:</strong> The browser player sends <code>POST /api/streams/ping-viewer</code> every 10 seconds (30-second lease TTL) to Render, which forwards the request to <code>104.251.214.177:8000/api/streams/active-viewers</code>.</li>
+    <li><strong>5-Second Agent Wakeup:</strong> Within &le;5 seconds, the site laptop's <code>_heartbeat_loop</code> receives the active stream request and launches FFmpeg to push <code>rtsp://104.251.214.177:443/&lt;clean_mac&gt;</code>.</li>
+    <li><strong>HLS Playback &amp; Auto-Stop:</strong> MediaMTX packages HLS segments and Render proxies them over HTTPS within a 45-second warm-up window. When the user selects <em>Close stream</em> or leaves the page, the lease expires and the local FFmpeg push stops automatically.</li>
+  </ol>
+
+  <!-- SECTION 6 -->
+  <h2>6. AdaCurve Web Portal (https://adacurve.com)</h2>
+  <p>
+    The AdaCurve console uses a warm-cream and crimson corporate aesthetic built around transparent property governance, split cleanly into <em>Property oversight</em>, <em>Governance &amp; audit</em>, and <em>Infrastructure</em> sections.
+  </p>
+
+  <h3>6.1 Executive Overview</h3>
+  <p>
+    Displays real-time summary cards (Sites, Cameras, Live streams active on demand, Accounts), active property sites, recent camera relocations, and overall Cloud Hub status.
+  </p>
+  <div class="figure">
+    <img src="assets/exec_overview.png" alt="AdaCurve Executive Overview" style="max-width:92%" />
+    <div class="caption">Figure 3 — AdaCurve Executive Overview (/dashboard)</div>
+  </div>
+
+  <h3 class="page-break">6.2 Live Stream Feeds (Cascading Site &amp; Camera Player)</h3>
+  <p>
+    Presents two sequential selectors—<strong>1. Property site</strong> and <strong>2. Camera location</strong> (enabled once a site is selected)—showing only a single on-demand HLS feed at a time with inline location renaming and Admin Pause/Resume controls.
+  </p>
+  <div class="figure">
+    <img src="assets/live_dropdowns.png" alt="Live Stream Feeds Cascading Selectors" style="max-width:90%;margin-bottom:8px" />
+    <img src="assets/live_active.png" alt="Active On-Demand Stream Playback" style="max-width:90%" />
+    <div class="caption">Figure 4 — Live Stream Feeds: cascading Site &rarr; Camera selection (top) and active on-demand playback (bottom)</div>
+  </div>
+
+  <h3>6.3 Development Sites &amp; Camera Units</h3>
+  <ul>
+    <li><strong>Development Sites (<code>/sites</code>):</strong> Register construction sites and link each to its active Edge Hub ID. Only sites linked to active hubs appear authorized.</li>
+    <li><strong>Camera Units (<code>/cameras</code>):</strong> Register cameras by 6-digit code, MAC address, and location label. Unregistered cameras or cameras belonging to unassigned sites are strictly isolated.</li>
+  </ul>
+
+  <h3>6.4 Edge Hubs &amp; Health &amp; Telemetry</h3>
+  <ul>
+    <li><strong>Edge Hubs (<code>/servers</code>):</strong> Register site routers by MAC address, inspect online/offline presence, and activate/deactivate or delete hubs. Telemetry from unregistered or inactive MACs is ignored across all backend queries.</li>
+    <li><strong>Health &amp; Telemetry (<code>/troubleshooting</code>):</strong> Displays per-hub host metrics (CPU, RAM, disk, uptime) and per-camera ping, RTSP reachability, local recording file status, and cloud push status.</li>
+  </ul>
+
+  <h3>6.5 Relocation Log, Security Notices &amp; Stakeholder Access</h3>
+  <ul>
+    <li><strong>Relocation Log (<code>/camera-history</code>):</strong> Audits every movement when a portable camera unit connects under a different site's Edge Hub.</li>
+    <li><strong>Security Notices (<code>/notifications</code>):</strong> Surfaces connectivity warnings, deactivated/offline hub notices, and relocation alerts.</li>
+    <li><strong>Stakeholder Access (<code>/users</code>):</strong> Role-based accounts (<code>admin</code> vs scoped client users) restricted strictly to their assigned <code>assigned_sites</code>.</li>
+  </ul>
+
+  <h3>6.6 Camera Location Updater (Standalone Field URL)</h3>
+  <p>
+    Available exclusively via direct URL at <code>https://adacurve.com/location-updater</code> (unlisted in the main sidebar). Allows field technicians to update a registered camera's location label (e.g., <em>IT PARK</em> &rarr; <em>GATE 09</em>) after physical repositioning without exposing site management controls.
+  </p>
+
+  <!-- SECTION 7 -->
+  <h2>7. Multi-Laptop Packaging &amp; Camera Movement</h2>
+
+  <h3>7.1 Deploying the Portable ZIP Across Laptops</h3>
+  <ol>
+    <li>Package exactly three files from <code>D:\CCTV-LOCALSERVER\local_agent\dist\</code>: <code>CCTV-Agent.exe</code>, <code>ffmpeg.exe</code>, and <code>.env</code> (containing <code>LOCAL_SUBNET=auto</code>, <code>LOCAL_SERVER_MAC=</code> blank, and <code>HEARTBEAT_INTERVAL=5</code>). Skip <code>logs\</code> and <code>recordings\</code>.</li>
+    <li>Extract all three files into the same folder on any 64-bit Windows laptop, plug Ethernet into the site's registered Edge Hub router (ensure internet access via WAN or hotspot), and double-click <code>CCTV-Agent.exe</code>.</li>
+    <li>Confirm the GUI switches to green: <code>Running (Site #&lt;id&gt; - &lt;name&gt; | Hub &lt;router_mac&gt;)</code>.</li>
+  </ol>
+
+  <h3>7.2 Moving Camera Units &amp; Laptops Between Sites</h3>
+  <ul>
+    <li><strong>Moving a Camera within one site:</strong> The camera unit roams seamlessly to the nearest EAP110 AP on the same Edge Hub—no relocation event is logged.</li>
+    <li><strong>Moving a Camera to another site:</strong> When powered on under Site B's Edge Hub, the agent automatically updates <code>current_site</code>, inserts an entry into <code>camera_migrations</code> (Relocation Log), and raises a Security Notice.</li>
+    <li><strong>Reassigning a Laptop to a new site:</strong> Simply move the laptop to the new site's pre-registered Edge Hub router; <code>CCTV-Agent.exe</code> detects the new router MAC automatically within 15 seconds with zero file changes.</li>
+  </ul>
+
+  <!-- SECTION 8 -->
+  <h2>8. Glossary</h2>
+  <table>
+    <thead>
+      <tr><th style="width:24%">Term</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Edge Hub</strong></td><td>The site's main DHCP/gateway router whose MAC address authorizes the site in MongoDB.</td></tr>
+      <tr><td><strong>On-Demand Lease</strong></td><td>A renewable 30-second viewer session instructing the local agent (via 5s heartbeat) to stream only the requested camera.</td></tr>
+      <tr><td><strong>DoH Fallback</strong></td><td>DNS-over-HTTPS resolution (<code>dns.google</code> / <code>cloudflare-dns.com</code>) enabling MongoDB Atlas connections when UDP port 53 DNS is blocked.</td></tr>
+      <tr><td><strong>RTSP / DESCRIBE</strong></td><td>Real-Time Streaming Protocol handshake verifying both server presence (<code>OPTIONS</code>) and valid camera stream path (<code>DESCRIBE</code>) before caching.</td></tr>
+      <tr><td><strong>HLS Proxy</strong></td><td>Render backend route (<code>/api/streams/hls/&lt;mac&gt;/index.m3u8</code>) serving HTTP MediaMTX video segments securely over HTTPS.</td></tr>
+    </tbody>
+  </table>
+
+</body>
+</html>
